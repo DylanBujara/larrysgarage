@@ -73,3 +73,11 @@ Set `"season"` in `public/data.json` to the new year and reset `weeks`/`totals`/
 (`{"season": 2027, "weeks": {}, "totals": {}, "note": ""}`) only when the owner asks. The site needs
 at least one scored week to show the leaderboard, so start-of-season needs a small empty-state check
 in `standings()` — verify before the first week.
+
+## If the live site doesn't update after a push to `main`
+
+Check `https://larrysgarage.crme.workers.dev/data.json` a few minutes after pushing. If it's stale,
+Cloudflare has probably lost its GitHub connection (this happened once, Nov 2026). Ask the owner to open
+Cloudflare → Workers & Pages → larrysgarage → Settings → Build and reconnect the repository
+(`DylanBujara/larrysgarage`, branch `main`, build `npm run build`, deploy `npx wrangler deploy`), making
+sure the "Cloudflare Workers and Pages" GitHub app has access to the repo.
