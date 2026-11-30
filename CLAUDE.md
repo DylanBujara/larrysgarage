@@ -7,6 +7,7 @@ links and clear next steps instead of commands to run.
 ## How it works
 
 - **Astro** site deployed as a **Cloudflare Worker** (`wrangler.jsonc`, Worker name `larrysgarage`).
+- **Live site:** https://larrysgarage.crme.workers.dev/ — after publishing, check it (page, `/data.json`, `/api/scores?week=N&season=YYYY`).
 - Cloudflare **Workers Builds** is connected to the GitHub repo: every push to `main` builds and goes
   live within ~1–2 minutes. Pushes to any other branch create a **preview URL** (not live).
 - Build command `npm run build`, deploy command `npx wrangler deploy`.

@@ -2,6 +2,8 @@
 
 Live leaderboard and against-the-spread scoreboard for the Larry's Garage NFL pool.
 
+**Live site:** https://larrysgarage.crme.workers.dev/
+
 **You don't need to run anything yourself.** Open Claude Code on this repository and ask in plain words, e.g.:
 
 - *"Here are this week's files, publish the Week 13 update."* (attach the .xlsx and/or .docx)
