@@ -32,6 +32,9 @@ for (const f of files) {
   }
 }
 
+for (const w of Object.keys(D.weeks)) for (const [n, p] of Object.entries(D.weeks[w].picks))
+  p.forEach((t, i) => t == null && console.log(`  ℹ️  week ${w}: ${n} left the ${16 - i}-point slot empty`));
+
 const problems = checkData(D);
 problems.forEach((p) => console.warn('  ⚠️ ', p));
 

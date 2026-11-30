@@ -17,8 +17,9 @@ export function checkData(D) {
       inGames.add(g.fav).add(g.dog);
     }
     for (const [n, p] of Object.entries(W.picks || {})) {
-      if (p.length != Math.min(16, W.games.length)) out.push(`week ${w}: ${n} has ${p.length} picks (expected ${Math.min(16, W.games.length)})`);
-      const bad = p.filter((t) => !inGames.has(t));
+      // Empty slots (null) are allowed: the player just gets nothing for that slot.
+      if (p.length > Math.min(16, W.games.length)) out.push(`week ${w}: ${n} has ${p.length} pick slots (only ${Math.min(16, W.games.length)} games)`);
+      const bad = p.filter((t) => t != null && !inGames.has(t));
       if (bad.length) out.push(`week ${w}: ${n} picked teams not on the slate: ${bad.join(', ')}`);
     }
     if (W.cover && W.cover.length != W.games.length) out.push(`week ${w}: results list length doesn't match games`);

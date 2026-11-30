@@ -74,3 +74,9 @@ for i in range(0, len(names), 2):
     st.append(r)
 docx(HERE / "week12-standings.docx", ["LARRY'S GARAGE", "WEEK 12", D["note"]], [games_tbl, st])
 print("wrote fixtures")
+
+# Same picks sheet, but the first player left slot 2 blank and typo'd slot 4 ("CCHI").
+gaps = [list(r) for r in rows]
+gaps[1][2] = None
+gaps[1][4] = "XXX"
+xlsx(HERE / "week11-picks-gaps.xlsx", gaps)

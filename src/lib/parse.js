@@ -55,25 +55,25 @@ async function readXlsx(rd) {
 
 // Picks sheet layout: row 1 contains the week number. Player rows: name, 16 picks (cols B–Q),
 // previous total in col S. A row starting "FAV" begins the games list ("DAL 8.5 PHI ...") until "BYE".
+// Only player rows are read (stops at the "FAV" games list).
+// Each pick keeps its column: a blank cell stays an empty slot (null) so the picks after it keep
+// their point values. Text that isn't a team is reported in `unknown` and also left empty.
 function parsePicks(rows) {
-  const w = (rows[0] || []).find((x) => typeof x == 'number'), picks = {}, prev = {}, games = [];
+  const w = (rows[0] || []).find((x) => typeof x == 'number'), picks = {}, unknown = [];
   if (!w) throw 'No week number found in cell row 1';
-  let hi = -1;
-  rows.forEach((r, i) => {
-    if (r[0] && String(r[0]).startsWith('FAV')) hi = i;
-    else if (hi < 0 && r[0] && team(r[1])) {
-      const n = nm(r[0]);
-      picks[n] = r.slice(1, 17).map(team).filter(Boolean);
-      prev[n] = +r[18] || 0;
-    }
-  });
-  if (hi >= 0)
-    for (const r of rows.slice(hi + 1)) {
-      const v = String(r[0] ?? '').trim().split(/\s+/);
-      if (/^BYE/i.test(v[0])) break;
-      for (let i = 0; i + 2 < v.length; i += 3) games.push({ fav: team(v[i]), spr: parseFloat(v[i + 1]), dog: team(v[i + 2]) });
-    }
-  return { w, picks, prev, games };
+  for (const r of rows) {
+    if (r[0] && String(r[0]).startsWith('FAV')) break;
+    if (!r[0] || !team(r[1])) continue; // not a player row (title, header, blank)
+    const n = nm(r[0]), cells = Array.from({ length: 16 }, (_, i) => String(r[i + 1] ?? '').trim());
+    const p = cells.map((c, i) => {
+      if (!c) return null;
+      if (!team(c)) unknown.push(`${n}: "${c}" (${16 - i} pts)`);
+      return team(c);
+    });
+    while (p.length && p[p.length - 1] == null && !cells[p.length - 1]) p.pop(); // weeks with < 16 games
+    picks[n] = p;
+  }
+  return { w, picks, unknown };
 }
 
 // Standings doc layout: text contains "WEEK n". Table 1 = games (fav | spread | dog).
@@ -119,7 +119,8 @@ export async function ingestFile(D, fileName, buf) {
     const p = parsePicks(await readXlsx(rd)), W = (D.weeks[p.w] ??= emptyWeek());
     W.picks = p.picks;
     W.cover = inferCover(W);
-    const warn = W.games.length ? '' : ' — no spreads for this week yet (send the standings doc)';
+    const warn = (W.games.length ? '' : ' — no spreads for this week yet (send the standings doc)') +
+      (p.unknown.length ? ` — not a team, left empty: ${p.unknown.join('; ')}` : '');
     return `Picks sheet · Week ${p.w}: ${Object.keys(p.picks).length} players${warn}`;
   }
   if (ext == 'docx') {

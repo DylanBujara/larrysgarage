@@ -53,6 +53,7 @@ const ICONS = {
 const svg = (k, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
 const TABS = Object.keys(ICONS);
 const pickRow = (w, t, i) => {
+  if (!t) return `<div class="ps pending"><span class="p">${16 - i}</span><b class="d" style="font-size:17px;color:var(--mf)">No pick</b></div>`;
   const s = pstate(w, t);
   return `<div class="ps ${s}"><span class="p">${16 - i}</span>${badge(t, 24)}<b class="d" style="font-size:17px">${t}</b><span class="s2">${STATE_LABEL[s]}</span></div>`;
 };

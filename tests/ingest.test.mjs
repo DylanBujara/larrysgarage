@@ -90,3 +90,14 @@ test('ESPN scoreboard is trimmed to what the site needs', () => {
   assert.equal(g.sit.lastPlay, undefined);
   assert.equal(slimScoreboard({ events: [ev('pre', 'DAL', 'WSH')] })[0].home.score, null);
 });
+
+test('a blank or unreadable pick keeps every other pick in its own slot', async () => {
+  const want = await baseline(), D = await baseline();
+  const msg = await ingestFile(D, 'gaps.xlsx', await load('week11-picks-gaps.xlsx'));
+  const [name] = Object.keys(want.weeks['11'].picks), exp = [...want.weeks['11'].picks[name]];
+  exp[1] = null; // blank → empty 15-point slot
+  exp[3] = null; // "XXX" → empty 13-point slot, reported
+  assert.deepEqual(D.weeks['11'].picks[name], exp);
+  assert.match(msg, /not a team, left empty: .*"XXX" \(13 pts\)/);
+  assert.deepEqual(checkData(D).filter((p) => !p.includes('worked out')), []);
+});
