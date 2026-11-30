@@ -49,3 +49,4 @@ input,select{background:var(--sf);color:var(--fg);border:1px solid var(--bd);bor
 .meb{display:block;margin:0 0 8px auto;background:0;border:1px solid var(--bd);border-radius:99px;padding:3px 10px;color:var(--mf);font:700 12px var(--d);letter-spacing:.06em;text-transform:uppercase}
 .meb.on{color:var(--prf);background:var(--pr);border-color:var(--pr)}
 .row.me{border-color:var(--pr);box-shadow:inset 3px 0 0 var(--pr)}
+.mx{font-weight:600;letter-spacing:.02em}

@@ -172,16 +172,19 @@ function standings() {
     const w = aw, Wk = D.weeks[w], s = {};
     Object.keys(Wk.picks).forEach((n) => (s[n] = wscore(w, n)));
     if (!Object.keys(s).length) Object.assign(s, Wk.scores);
-    const R = ranks(s), g = Wk.games.length;
+    const R = ranks(s), g = Wk.games.length, official = Object.keys(Wk.scores || {}).length > 0;
+    // Max possible = live points (wins + picks currently covering) + picks not started or trailing
+    const maxPts = (n) => s[n] + (Wk.picks[n] || []).reduce((a, t, i) => a + (t && pickState(D, ES, w, t).match(/pending|losing/) ? 16 - i : 0), 0); // covering picks are already in s[n]
     rows = Object.keys(s).sort((a, b) => s[b] - s[a] || a.localeCompare(b))
-      .map((n) => ({ n, r: R[n], main: s[n], chip: Wk.cover && Wk.picks[n] ? `${Wk.picks[n].filter((t) => pstate(w, t) == 'won').length}/${g} right` : '' }));
+      .map((n) => ({ n, r: R[n], main: s[n], chip: Wk.cover && Wk.picks[n] ? `${Wk.picks[n].filter((t) => pstate(w, t) == 'won').length}/${g} right` : '', max: official || !Wk.picks[n] ? null : maxPts(n) }))
+      .map((r) => (r.max != null && r.max == r.main ? { ...r, max: null } : r)); // hide once nothing is left to play
   }
   const q = key(st.q), f = rows.filter((r) => key(r.n).includes(q)), tie = {};
   rows.forEach((r) => (tie[r.r] = (tie[r.r] || 0) + 1));
   const ld = rows[0], s2 = rows[1], live = curP && mode == 'weekly' && aw == CUR() && liveN() > 0;
   return `<section class="hero"><div><p class="kick">${mode == 'overall' ? `Season · after week ${l}` : `Week ${aw}`}</p><h1 class="title">${mode == 'overall' ? 'Overall Leaderboard' : (live ? 'Live ' : '') + `Week ${aw} Board`}</h1><p class="sub">${Object.keys(D.totals[l]).length} players · Week ${CUR()} ${CUR() > l ? (curP ? 'in progress' : 'up next') : 'complete'}</p></div>${ld ? `<div class="lc"><span style="color:var(--gold)">♛</span><div><b class="d" style="font-size:18px">${esc(ld.n)}</b><small>${s2 ? (ld.main == s2.main ? 'Tied at the top' : `+${ld.main - s2.main} clear`) : 'Leading'}</small></div><span class="s">${ld.main}</span></div>` : ''}</section>
 <div class="ctl"><div class="seg">${(curP ? ['weekly', 'overall'] : ['overall', 'weekly']).map((m) => `<button class="${mode == m ? 'on' : ''}" onclick="st.mode='${m}';go()">${m == 'overall' ? 'Overall' : curP ? `Live Week ${CUR()}` : 'Weekly'}</button>`).join('')}</div>${mode == 'weekly' ? weekSelect(curP ? [CUR(), ...ws] : ws, aw, 'st.wk=+this.value;go()') : ''}<input id="q" placeholder="Find a player" value="${esc(st.q)}" oninput="st.q=this.value;go(1)"></div>
-<ol class="list">${f.map((r) => `<li><button class="row ${['', 'gold', 'silver', 'bronze'][r.r] || ''} ${r.n == st.me ? 'me' : ''}" data-n="${esc(r.n)}" onclick="st.sheet=this.dataset.n;go()"><span class="rk">${tie[r.r] > 1 ? 'T' : ''}${r.r}</span>${avatar(r.n)}<span class="who"><span class="nm">${esc(r.n)}</span>${r.chip || r.wins ? `<span class="sl">${r.chip ? `<span class="chip ${mode == 'overall' ? 'lv' : ''}">${esc(r.chip)}</span>` : ''}${r.wins ? `<span>🏆 ${r.wins}</span>` : ''}</span>` : ''}</span>${r.mv === undefined ? '' : r.mv > 0 ? `<span class="mv up">▲ ${r.mv}</span>` : r.mv < 0 ? `<span class="mv dn">▼ ${-r.mv}</span>` : '<span class="mv fl">–</span>'}<span class="sc">${r.main}</span></button></li>`).join('') || '<li class="empty">No players match.</li>'}</ol>${D.note ? `<p class="rule">${esc(D.note)}</p>` : ''}`;
+<ol class="list">${f.map((r) => `<li><button class="row ${['', 'gold', 'silver', 'bronze'][r.r] || ''} ${r.n == st.me ? 'me' : ''}" data-n="${esc(r.n)}" onclick="st.sheet=this.dataset.n;go()"><span class="rk">${tie[r.r] > 1 ? 'T' : ''}${r.r}</span>${avatar(r.n)}<span class="who"><span class="nm">${esc(r.n)}</span>${r.chip || r.wins || r.max != null ? `<span class="sl">${r.chip ? `<span class="chip ${mode == 'overall' ? 'lv' : ''}">${esc(r.chip)}</span>` : ''}${r.wins ? `<span>🏆 ${r.wins}</span>` : ''}${r.max != null ? `<span class="mx" title="Most points still possible this week">Max ${r.max}</span>` : ''}</span>` : ''}</span>${r.mv === undefined ? '' : r.mv > 0 ? `<span class="mv up">▲ ${r.mv}</span>` : r.mv < 0 ? `<span class="mv dn">▼ ${-r.mv}</span>` : '<span class="mv fl">–</span>'}<span class="sc">${r.main}</span></button></li>`).join('') || '<li class="empty">No players match.</li>'}</ol>${D.note ? `<p class="rule">${esc(D.note)}</p>` : ''}`;
 }
 
 // ---------- player sheet (opens when a leaderboard row is tapped) ----------
