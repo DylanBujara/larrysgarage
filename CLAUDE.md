@@ -58,6 +58,9 @@ from the uploaded copies.
   headings). The site is dark-only and mobile-first — check at phone width (390px) and desktop.
 - `app.js` renders HTML strings with inline `onclick="..."` handlers. Anything a handler calls must be
   exported on `window` at the bottom of `app.js`, and UI state lives in the `st` object.
+- Per-device memory uses `localStorage` (`lg-me` = "This is me" player, `lg-name`, `lg-picks-wN`, `lg-dock`).
+- Standings tab order: while week N has picks but no official scores, "Live Week N" is first/default;
+  once Tuesday's doc posts the scores, "Overall" is first/default.
 - Always escape user/data text with `esc()` when putting it into HTML.
 - Before pushing: `npm test`, `npm run build`. To try it in a real Worker locally: `npm run preview`
   (then open http://localhost:8787). Live scores need network access to `site.api.espn.com`.

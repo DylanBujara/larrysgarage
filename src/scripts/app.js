@@ -22,7 +22,7 @@ const lw = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 
 let D, log = [];
 const ES = {};
-const st = { tab: 'Standings', mode: null, wk: null, q: '', sw: null, pw: null, sheet: null, dockOpen: false, dtab: 'live', livePl: null };
+const st = { tab: 'Standings', mode: null, wk: null, q: '', sw: null, pw: null, sheet: null, dockOpen: false, dtab: 'live', livePl: null, me: null }; // st.me = "This is me" player, saved on this device
 const B = { name: '', slots: [] };
 
 // Shorthands bound to the current data
@@ -138,6 +138,14 @@ const subj = () => `Week ${bw()} Picks - ${B.name.trim()}`;
 const ready = () => !locked() && B.slots.length && B.slots.every(Boolean) && B.name.trim();
 function submit() { if (ready()) location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subj())}&body=${encodeURIComponent(body())}`; }
 async function copyP() { try { await navigator.clipboard.writeText(body()); alert('Picks copied.'); } catch { alert("Couldn't copy."); } }
+// "This is me": remember which player this device belongs to (stored only in this browser).
+function setMe(n) {
+  st.me = n || null;
+  lw('lg-me', n || '');
+  st.livePl = null;
+  if (n && !B.name.trim()) { B.name = n; lw('lg-name', n); } // prefill the pick builder's name
+  go();
+}
 function setName(v) { B.name = v; lw('lg-name', v); const b = $('#sub'); if (b) b.disabled = !ready(); }
 function drop(e, i) {
   const d = e.dataTransfer.getData('text');
@@ -171,9 +179,9 @@ function standings() {
   const q = key(st.q), f = rows.filter((r) => key(r.n).includes(q)), tie = {};
   rows.forEach((r) => (tie[r.r] = (tie[r.r] || 0) + 1));
   const ld = rows[0], s2 = rows[1], live = curP && mode == 'weekly' && aw == CUR() && liveN() > 0;
-  return `<section class="hero"><div><p class="kick">${mode == 'overall' ? `Season · after week ${l}` : `Week ${aw}`}</p><h1 class="title">${mode == 'overall' ? 'Overall Leaderboard' : (live ? 'Live ' : '') + `Week ${aw} Board`}</h1><p class="sub">${Object.keys(D.totals[l]).length} players · Week ${CUR()} ${CUR() > l ? 'up next' : 'complete'}</p></div>${ld ? `<div class="lc"><span style="color:var(--gold)">♛</span><div><b class="d" style="font-size:18px">${esc(ld.n)}</b><small>${s2 ? (ld.main == s2.main ? 'Tied at the top' : `+${ld.main - s2.main} clear`) : 'Leading'}</small></div><span class="s">${ld.main}</span></div>` : ''}</section>
+  return `<section class="hero"><div><p class="kick">${mode == 'overall' ? `Season · after week ${l}` : `Week ${aw}`}</p><h1 class="title">${mode == 'overall' ? 'Overall Leaderboard' : (live ? 'Live ' : '') + `Week ${aw} Board`}</h1><p class="sub">${Object.keys(D.totals[l]).length} players · Week ${CUR()} ${CUR() > l ? (curP ? 'in progress' : 'up next') : 'complete'}</p></div>${ld ? `<div class="lc"><span style="color:var(--gold)">♛</span><div><b class="d" style="font-size:18px">${esc(ld.n)}</b><small>${s2 ? (ld.main == s2.main ? 'Tied at the top' : `+${ld.main - s2.main} clear`) : 'Leading'}</small></div><span class="s">${ld.main}</span></div>` : ''}</section>
 <div class="ctl"><div class="seg">${(curP ? ['weekly', 'overall'] : ['overall', 'weekly']).map((m) => `<button class="${mode == m ? 'on' : ''}" onclick="st.mode='${m}';go()">${m == 'overall' ? 'Overall' : curP ? `Live Week ${CUR()}` : 'Weekly'}</button>`).join('')}</div>${mode == 'weekly' ? weekSelect(curP ? [CUR(), ...ws] : ws, aw, 'st.wk=+this.value;go()') : ''}<input id="q" placeholder="Find a player" value="${esc(st.q)}" oninput="st.q=this.value;go(1)"></div>
-<ol class="list">${f.map((r) => `<li><button class="row ${['', 'gold', 'silver', 'bronze'][r.r] || ''}" data-n="${esc(r.n)}" onclick="st.sheet=this.dataset.n;go()"><span class="rk">${tie[r.r] > 1 ? 'T' : ''}${r.r}</span>${avatar(r.n)}<span class="who"><span class="nm">${esc(r.n)}</span>${r.chip || r.wins ? `<span class="sl">${r.chip ? `<span class="chip ${mode == 'overall' ? 'lv' : ''}">${esc(r.chip)}</span>` : ''}${r.wins ? `<span>🏆 ${r.wins}</span>` : ''}</span>` : ''}</span>${r.mv === undefined ? '' : r.mv > 0 ? `<span class="mv up">▲ ${r.mv}</span>` : r.mv < 0 ? `<span class="mv dn">▼ ${-r.mv}</span>` : '<span class="mv fl">–</span>'}<span class="sc">${r.main}</span></button></li>`).join('') || '<li class="empty">No players match.</li>'}</ol>${D.note ? `<p class="rule">${esc(D.note)}</p>` : ''}`;
+<ol class="list">${f.map((r) => `<li><button class="row ${['', 'gold', 'silver', 'bronze'][r.r] || ''} ${r.n == st.me ? 'me' : ''}" data-n="${esc(r.n)}" onclick="st.sheet=this.dataset.n;go()"><span class="rk">${tie[r.r] > 1 ? 'T' : ''}${r.r}</span>${avatar(r.n)}<span class="who"><span class="nm">${esc(r.n)}</span>${r.chip || r.wins ? `<span class="sl">${r.chip ? `<span class="chip ${mode == 'overall' ? 'lv' : ''}">${esc(r.chip)}</span>` : ''}${r.wins ? `<span>🏆 ${r.wins}</span>` : ''}</span>` : ''}</span>${r.mv === undefined ? '' : r.mv > 0 ? `<span class="mv up">▲ ${r.mv}</span>` : r.mv < 0 ? `<span class="mv dn">▼ ${-r.mv}</span>` : '<span class="mv fl">–</span>'}<span class="sc">${r.main}</span></button></li>`).join('') || '<li class="empty">No players match.</li>'}</ol>${D.note ? `<p class="rule">${esc(D.note)}</p>` : ''}`;
 }
 
 // ---------- player sheet (opens when a leaderboard row is tapped) ----------
@@ -268,9 +276,9 @@ function dock() {
   let c;
   if (st.dtab == 'live') {
     const w = Object.keys(D.weeks).map(Number).filter((x) => Object.keys(D.weeks[x].picks).length).sort((a, b) => b - a)[0];
-    const ns = Object.keys(D.weeks[w].picks).sort((a, b) => a.localeCompare(b)), me = ns.find((n) => key(n) == key(B.name));
-    const pl = st.livePl && ns.includes(st.livePl) ? st.livePl : me || ns[0];
-    c = `<select style="width:100%;margin-bottom:8px" onchange="st.livePl=this.value;go()">${ns.map((n) => `<option ${n == pl ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><div class="sh">Week ${w} · ${wscore(w, pl)} pts</div>${D.weeks[w].picks[pl].map((t, i) => pickRow(w, t, i)).join('')}`;
+    const ns = Object.keys(D.weeks[w].picks).sort((a, b) => a.localeCompare(b)), me = ns.includes(st.me) ? st.me : ns.find((n) => key(n) == key(B.name));
+    const pl = st.livePl && ns.includes(st.livePl) ? st.livePl : me || ns[0], isMe = pl == st.me;
+    c = `<select style="width:100%;margin-bottom:8px" onchange="st.livePl=this.value;go()">${ns.map((n) => `<option ${n == pl ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><button class="meb ${isMe ? 'on' : ''}" data-n="${esc(pl)}" onclick="setMe(${isMe ? "''" : 'this.dataset.n'})" title="${isMe ? 'Tap to forget' : 'Always show this player in My picks on this device'}">${isMe ? '★ This is me' : '☆ This is me'}</button><div class="sh">Week ${w} · ${wscore(w, pl)} pts</div>${D.weeks[w].picks[pl].map((t, i) => pickRow(w, t, i)).join('')}`;
   } else {
     const g = slate(), lk = locked(), insg = g.length ? insights(bw()) : [];
     const chip = (a, l, pc, at, bl) => `<div class="ch ${at >= 0 ? 'on' : ''} ${bl ? 'off' : ''}" draggable="true" ondragstart="event.dataTransfer.setData('text','team:${a}')" onclick="toggle('${a}')">${badge(a, 24)}<span><strong>${a}</strong><small>${l} · ${pc}%</small></span>${at >= 0 ? `<span class="k">${pts(at)}</span>` : ''}</div>`;
@@ -315,13 +323,14 @@ async function poll() {
 }
 
 // Functions called from inline onclick="..." handlers
-Object.assign(window, { st, nav, go, loadScores, toggle, mv, rm, clr, fromLean, submit, copyP, setName, drop, dl, lw });
+Object.assign(window, { st, setMe, nav, go, loadScores, toggle, mv, rm, clr, fromLean, submit, copyP, setName, drop, dl, lw });
 
 fetch('/data.json?' + Date.now())
   .then((r) => r.json())
   .then((d) => {
     D = d;
     B.name = ls('lg-name') || '';
+    st.me = ls('lg-me') || null;
     st.dockOpen = ls('lg-dock') == '1' || innerWidth >= 720;
     loadSlots();
     go();

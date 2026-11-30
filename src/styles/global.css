@@ -44,3 +44,8 @@ input,select{background:var(--sf);color:var(--fg);border:1px solid var(--bd);bor
 .ov2{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}.sheet{background:var(--pop);border:1px solid var(--bd);border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:85vh;overflow:auto;padding:16px}
 .hs{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--bd);font-size:14px}
 
+
+/* "This is me" (My picks dock) and highlighting your own row on the leaderboard */
+.meb{display:block;margin:0 0 8px auto;background:0;border:1px solid var(--bd);border-radius:99px;padding:3px 10px;color:var(--mf);font:700 12px var(--d);letter-spacing:.06em;text-transform:uppercase}
+.meb.on{color:var(--prf);background:var(--pr);border-color:var(--pr)}
+.row.me{border-color:var(--pr);box-shadow:inset 3px 0 0 var(--pr)}
