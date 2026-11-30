@@ -1,0 +1,29 @@
+---
+// The only page. It's a static shell; src/scripts/app.js fills it in from /data.json and /api/scores.
+import '../styles/global.css';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Larry's Garage</title>
+    <meta name="description" content="Larry's Garage football pool: live leaderboards, weekly picks and the Picks Lab." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0a0d14" />
+  </head>
+  <body>
+    <header>
+      <div class="hi">
+        <div class="brand" onclick="nav('Standings')"><span class="bm d">L</span><span>LARRY'S<b>GARAGE</b></span></div>
+        <nav class="top" id="top"></nav>
+        <span id="lp" class="pillx">NFL</span>
+      </div>
+    </header>
+    <main id="v">Loading…</main>
+    <div id="dk"></div>
+    <nav class="bn" id="bn"></nav>
+    <div id="ov"></div>
+    <script src="../scripts/app.js"></script>
+  </body>
+</html>

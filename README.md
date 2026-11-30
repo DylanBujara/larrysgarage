@@ -1,0 +1,14 @@
+# Larry's Garage 🏈
+
+Live leaderboard and against-the-spread scoreboard for the Larry's Garage NFL pool.
+
+**You don't need to run anything yourself.** Open Claude Code on this repository and ask in plain words, e.g.:
+
+- *"Here are this week's files, publish the Week 13 update."* (attach the .xlsx and/or .docx)
+- *"Change the picks deadline text to 7 p.m. Thursday."*
+- *"Make the leaderboard show each player's best week."*
+- *"Something looks wrong on the Scores tab — can you check it?"*
+
+Every change Claude pushes to `main` goes live automatically on Cloudflare in about 2 minutes.
+
+Technical notes for Claude live in [CLAUDE.md](CLAUDE.md).

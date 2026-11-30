@@ -1,0 +1,77 @@
+// Run with: npm test
+// Rebuilds weeks 11/12 from sample files in Larry's layout and checks the result matches the real data.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { DOMParser } from '@xmldom/xmldom';
+import { ingestFile } from '../src/lib/parse.js';
+import { pickState, weekScore, insights } from '../src/lib/pool.js';
+import { slimScoreboard } from '../src/lib/espn.js';
+import { checkData } from '../scripts/check-data.mjs';
+
+globalThis.DOMParser ??= DOMParser;
+const fx = (f) => new URL('./fixtures/' + f, import.meta.url);
+const load = async (f) => { const b = await readFile(fx(f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
+const baseline = async () => JSON.parse(await readFile(fx('data-baseline.json'), 'utf8'));
+
+test('baseline data passes the checks', async () => {
+  assert.deepEqual(checkData(await baseline()), []);
+});
+
+test('picks sheet + standings doc rebuild week 11 exactly', async () => {
+  const want = await baseline();
+  // Start from week 10 only: what the data looked like before week 11's files arrived.
+  const D = { season: want.season, note: '', weeks: {}, totals: {} };
+  const xl = await ingestFile(D, 'week11-picks.xlsx', await load('week11-picks.xlsx'));
+  assert.match(xl, /Week 11: 60 players, 13 games/);
+  const dc = await ingestFile(D, 'week12-standings.docx', await load('week12-standings.docx'));
+  assert.match(dc, /Week 12: 60 players after Week 11, 16 new games/);
+
+  assert.deepEqual(D.weeks['11'].picks, want.weeks['11'].picks);
+  assert.deepEqual(D.weeks['11'].games, want.weeks['11'].games);
+  assert.deepEqual(D.weeks['11'].scores, want.weeks['11'].scores); // incl. upper-case name matched back
+  assert.deepEqual(D.weeks['11'].cover, want.weeks['11'].cover); // results worked out from scores
+  assert.deepEqual(D.weeks['12'].games, want.weeks['12'].games);
+  assert.deepEqual(D.totals['11'], want.totals['11']);
+  assert.deepEqual(D.totals['10'], want.totals['10']);
+  assert.equal(D.note, want.note);
+  assert.deepEqual(checkData(D), []);
+});
+
+test('scores follow the pool rules', async () => {
+  const D = await baseline();
+  for (const [n, pts] of Object.entries(D.weeks['11'].scores)) {
+    const W = { ...D.weeks['11'], scores: {} };
+    const live = weekScore({ ...D, weeks: { ...D.weeks, 11: W } }, {}, 11, n);
+    assert.equal(live, pts, `${n} week 11 points`);
+  }
+});
+
+test('live game states: favourite must win by more than the spread, push goes to the dog', () => {
+  const D = { weeks: { 1: { games: [{ fav: 'DAL', spr: 3, dog: 'PHI' }], picks: {}, scores: {}, cover: null } } };
+  const live = (fs, ds, st = 'in') => ({ 1: { ok: 1, g: [{ id: '1', st, home: { abbr: 'DAL', score: fs }, away: { abbr: 'PHI', score: ds } }] } });
+  assert.equal(pickState(D, live(24, 20), 1, 'DAL'), 'winning');
+  assert.equal(pickState(D, live(23, 20, 'post'), 1, 'DAL'), 'lost'); // push
+  assert.equal(pickState(D, live(23, 20, 'post'), 1, 'PHI'), 'won');
+  assert.equal(pickState(D, { 1: { ok: 1, g: [] } }, 1, 'DAL'), 'pending');
+});
+
+test('Picks Lab gives every game a distinct suggested point value', async () => {
+  const D = await baseline();
+  const pts = insights(D, 12).map((r) => r.pts).sort((a, b) => a - b);
+  assert.deepEqual(pts, Array.from({ length: 16 }, (_, i) => i + 1));
+});
+
+test('ESPN scoreboard is trimmed to what the site needs', () => {
+  const ev = (state, h, a) => ({
+    id: '9', date: '2026-11-29T18:00Z', status: { type: { state, shortDetail: 'Q3 4:12' } },
+    competitions: [{ broadcasts: [{ names: ['FOX'] }], situation: { downDistanceText: '2nd & 7', possessionText: 'DAL 30', lastPlay: { text: 'long' } },
+      competitors: [{ homeAway: 'home', score: '17', team: { abbreviation: h, displayName: 'x' } }, { homeAway: 'away', score: '10', team: { abbreviation: a, displayName: 'Washington Commanders' } }] }],
+  });
+  const [g] = slimScoreboard({ events: [ev('in', 'DAL', 'WSH')] });
+  assert.deepEqual(g.home, { abbr: 'DAL', score: 17 });
+  assert.deepEqual(g.away, { abbr: 'WAS', score: 10 }); // ESPN's WSH → WAS
+  assert.equal(g.bc, 'FOX');
+  assert.equal(g.sit.lastPlay, undefined);
+  assert.equal(slimScoreboard({ events: [ev('pre', 'DAL', 'WSH')] })[0].home.score, null);
+});

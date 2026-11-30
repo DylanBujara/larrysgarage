@@ -1,0 +1,9 @@
+{
+  // Cloudflare Worker settings. The site will be live at https://larrysgarage.<your-subdomain>.workers.dev
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "larrysgarage",
+  "compatibility_date": "2026-11-18",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "assets": { "binding": "ASSETS", "directory": "./dist" },
+  "observability": { "enabled": true }
+}
