@@ -40,7 +40,7 @@ input,select{background:var(--sf);color:var(--fg);border:1px solid var(--bd);bor
 .gm{display:flex;align-items:center;gap:6px;margin-bottom:6px}.ch{flex:1;display:flex;gap:6px;align-items:center;padding:6px;background:var(--sf);border:1px solid var(--bd);border-radius:10px;cursor:pointer;min-width:0}.ch strong{font:700 15px var(--d)}.ch small{display:block;color:var(--mf);font-size:11px}.ch.on{border-color:var(--pr);background:rgba(184,245,60,.1)}.ch.off{opacity:.4}.ch .k{margin-left:auto;background:var(--pr);color:var(--prf);border-radius:99px;font:800 13px var(--d);padding:0 7px}.at{color:var(--mf);font-size:12px}
 .sh{font:800 13px var(--d);letter-spacing:.1em;color:var(--mf);text-transform:uppercase;margin:12px 0 6px;display:flex;justify-content:space-between;align-items:center}.sh button{background:0;border:0;color:var(--pr);font-size:12px;font-weight:700;text-transform:none;letter-spacing:0;margin-left:10px}
 .slot{display:flex;align-items:center;gap:8px;padding:6px;margin-bottom:5px;background:var(--sf);border:1px dashed var(--bd);border-radius:10px;list-style:none}.slot.f{border-style:solid}.slot.ov{border-color:var(--pr)}.slot select{padding:4px;width:54px;font-weight:700}.slot .t{flex:1;min-width:0}.slot .t strong{font:700 15px var(--d)}.slot .t small{display:block;color:var(--mf);font-size:11px}.slot .e{color:var(--mf);font-size:12px;flex:1}.mb{background:var(--sec);border:0;border-radius:6px;width:26px;height:26px;color:var(--fg)}
-.ps{display:flex;gap:10px;align-items:center;padding:7px 10px;background:var(--sf);border-radius:10px;margin-bottom:5px}.ps .p{font:800 18px var(--d);width:26px;color:var(--mf)}.ps .s2{margin-left:auto;font-size:12px;font-weight:700}.ps.won{border-left:3px solid var(--ok)}.ps.lost{border-left:3px solid var(--er)}.ps.winning{border-left:3px solid var(--pr)}.ps.losing{border-left:3px solid var(--wa)}
+.ps{display:flex;gap:10px;align-items:center;padding:7px 10px;background:var(--sf);border-radius:10px;margin-bottom:5px}.ps .p{font:800 18px var(--d);width:26px;color:var(--mf)}.ps .s2{margin-left:auto;font-size:12px;font-weight:700}
 .ov2{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}.sheet{background:var(--pop);border:1px solid var(--bd);border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:85vh;overflow:auto;padding:16px}
 .hs{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--bd);font-size:14px}
 
@@ -50,3 +50,13 @@ input,select{background:var(--sf);color:var(--fg);border:1px solid var(--bd);bor
 .meb.on{color:var(--prf);background:var(--pr);border-color:var(--pr)}
 .row.me{border-color:var(--pr);box-shadow:inset 3px 0 0 var(--pr)}
 .mx{font-weight:600;letter-spacing:.02em}
+
+/* Pick rows: whole row tinted by result. Final = solid green/red; in-progress = lighter with a dashed edge. */
+.ps{border:1px solid transparent}
+.ps.won{background:rgba(52,211,153,.22);border-color:rgba(52,211,153,.6)}
+.ps.lost{background:rgba(251,77,106,.22);border-color:rgba(251,77,106,.6)}
+.ps.winning{background:rgba(52,211,153,.1);border:1px dashed rgba(52,211,153,.55)}
+.ps.losing{background:rgba(251,77,106,.1);border:1px dashed rgba(251,77,106,.55)}
+.ps.won .s2,.ps.winning .s2{color:var(--ok)}
+.ps.lost .s2,.ps.losing .s2{color:var(--er)}
+.ps.won .p,.ps.lost .p{color:var(--fg)}
