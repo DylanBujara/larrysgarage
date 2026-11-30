@@ -33,7 +33,13 @@ underdog. Picks are emailed to the commissioner (`mailto:`); submitting closes a
 
 ## The weekly update (most common request)
 
-The owner will attach Larry's files (a picks sheet `.xlsx` and/or a standings doc `.docx`).
+The owner sends two kinds of files each week:
+
+- **Tuesday — spreads & standings doc (`.docx`)** for the new week N: sets week N's games/spreads
+  and week N-1's scores and season totals (and the "winner" note).
+- **After Thursday — picks sheet (`.xlsx`)** for week N: only the player names and their picks are
+  read. The sheet also lists games/spreads and totals, but those are **ignored on purpose** — the
+  doc is the source of truth for them. If the doc for that week hasn't arrived yet, ingest warns.
 
 1. `npm run ingest -- --dry-run "<file1>" "<file2>"` and read the summary. Problems (unknown team,
    wrong pick count, "results couldn't be worked out") must be explained to the owner in plain words

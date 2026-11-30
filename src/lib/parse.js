@@ -114,12 +114,13 @@ const emptyWeek = () => ({ games: [], picks: {}, scores: {}, cover: null });
 export async function ingestFile(D, fileName, buf) {
   const rd = await unzip(buf), ext = fileName.split('.').pop().toLowerCase();
   if (ext == 'xlsx') {
+    // Only the picks are used. Spreads come from Tuesday's standings doc, and totals from
+    // the doc as well, so the sheet's games list and totals column are deliberately ignored.
     const p = parsePicks(await readXlsx(rd)), W = (D.weeks[p.w] ??= emptyWeek());
-    if (p.games.length) W.games = p.games;
     W.picks = p.picks;
-    D.totals[p.w - 1] = { ...(D.totals[p.w - 1] || {}), ...p.prev };
     W.cover = inferCover(W);
-    return `Picks sheet · Week ${p.w}: ${Object.keys(p.picks).length} players, ${p.games.length} games`;
+    const warn = W.games.length ? '' : ' — no spreads for this week yet (send the standings doc)';
+    return `Picks sheet · Week ${p.w}: ${Object.keys(p.picks).length} players${warn}`;
   }
   if (ext == 'docx') {
     const p = parseDocx(xml(await rd('word/document.xml'))), N = p.w, W = (D.weeks[N] ??= emptyWeek());

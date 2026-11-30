@@ -20,10 +20,10 @@ test('baseline data passes the checks', async () => {
 
 test('picks sheet + standings doc rebuild week 11 exactly', async () => {
   const want = await baseline();
-  // Start from week 10 only: what the data looked like before week 11's files arrived.
-  const D = { season: want.season, note: '', weeks: {}, totals: {} };
+  // State after the week-11 standings doc: week 11 spreads known, no picks yet.
+  const D = { season: want.season, note: '', weeks: { 11: { games: want.weeks['11'].games, picks: {}, scores: {}, cover: null } }, totals: {} };
   const xl = await ingestFile(D, 'week11-picks.xlsx', await load('week11-picks.xlsx'));
-  assert.match(xl, /Week 11: 60 players, 13 games/);
+  assert.equal(xl, 'Picks sheet · Week 11: 60 players');
   const dc = await ingestFile(D, 'week12-standings.docx', await load('week12-standings.docx'));
   assert.match(dc, /Week 12: 60 players after Week 11, 16 new games/);
 
@@ -36,6 +36,21 @@ test('picks sheet + standings doc rebuild week 11 exactly', async () => {
   assert.deepEqual(D.totals['10'], want.totals['10']);
   assert.equal(D.note, want.note);
   assert.deepEqual(checkData(D), []);
+});
+
+test('picks sheet never changes spreads or totals', async () => {
+  const D = await baseline();
+  const games = structuredClone(D.weeks['11'].games), totals = structuredClone(D.totals);
+  D.weeks['11'].games[0].spr = 99; // pretend the doc said something different from the sheet
+  await ingestFile(D, 'week11-picks.xlsx', await load('week11-picks.xlsx'));
+  assert.equal(D.weeks['11'].games[0].spr, 99);
+  assert.deepEqual(D.weeks['11'].games.slice(1), games.slice(1));
+  assert.deepEqual(D.totals, totals);
+});
+
+test('picks sheet for a week without spreads says so', async () => {
+  const D = { season: 2026, note: '', weeks: {}, totals: {} };
+  assert.match(await ingestFile(D, 'week11-picks.xlsx', await load('week11-picks.xlsx')), /no spreads for this week yet/);
 });
 
 test('scores follow the pool rules', async () => {
