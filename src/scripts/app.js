@@ -8,7 +8,7 @@
 // Rendering uses HTML strings with inline onclick="..." handlers; those handlers call the functions
 // exposed on `window` at the bottom of this file.
 
-import { TEAM_INFO as TI } from '../lib/teams.js';
+import { TEAM_INFO as TI, logoUrl } from '../lib/teams.js';
 import { ranks, gameResult, pickState, weekScore, insights as poolInsights } from '../lib/pool.js';
 import { ingestFile } from '../lib/parse.js';
 import { COMMISSIONER_EMAIL as EMAIL, PICKS_DUE_TEXT, LIVE_REFRESH_MS } from '../lib/config.js';
@@ -37,7 +37,10 @@ const L = () => Math.max(...scoredW()); // newest week with official scores
 const STATE_LABEL = { won: '✓ Won', lost: '✕ Lost', winning: 'Covering', losing: 'Trailing', pending: 'Pending' };
 
 // ---------- small visual pieces ----------
-const badge = (a, s = 26) => `<span class="tb" style="--c:${TI[a]?.col || '#888'};width:${s}px;height:${s}px;font-size:${Math.round(s * 0.4)}px">${esc(a)}</span>`;
+// Team logo; if the image can't load, falls back to the coloured circle with the abbreviation.
+const badge = (a, s = 26) => TI[a]
+  ? `<span class="tb" style="--c:${TI[a].col};width:${s}px;height:${s}px;font-size:${Math.round(s * 0.4)}px"><img src="${logoUrl(a)}" alt="${esc(a)}" loading="lazy" onerror="this.parentNode.classList.add('nologo');this.remove()"><i>${esc(a)}</i></span>`
+  : `<span class="tb nologo" style="--c:#888;width:${s}px;height:${s}px;font-size:${Math.round(s * 0.4)}px"><i>${esc(a)}</i></span>`;
 const avatar = (n, s = 28) => {
   let h = 0;
   for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360;

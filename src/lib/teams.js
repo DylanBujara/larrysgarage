@@ -30,3 +30,8 @@ export const TEAM_INFO = {};
     const [abbr, city, name, color] = row.split('|');
     TEAM_INFO[abbr] = { c: city, n: name, col: color };
   });
+
+/** Official team logo (hosted by ESPN, dark-background version, 96px). */
+const ESPN_CODE = { WAS: 'wsh' };
+export const logoUrl = (abbr) =>
+  `https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500-dark/${ESPN_CODE[abbr] || abbr.toLowerCase()}.png&h=96&w=96`;

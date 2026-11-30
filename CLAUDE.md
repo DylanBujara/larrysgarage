@@ -21,7 +21,7 @@ links and clear next steps instead of commands to run.
 | `src/lib/config.js` | Simple settings: commissioner email, picks deadline text, refresh speed. |
 | `src/lib/pool.js` | Pool rules/maths (points, covers, live scores, Picks Lab). |
 | `src/lib/parse.js` | Reads Larry's weekly `.xlsx` picks sheet and `.docx` standings doc. |
-| `src/lib/teams.js` | Team names/aliases/colors. Add an alias here if a team name isn't recognised. |
+| `src/lib/teams.js` | Team names/aliases/colors and logo URLs (ESPN-hosted, `a.espncdn.com`; colored circle is the fallback). Add an alias here if a team name isn't recognised. |
 | `src/lib/espn.js`, `src/pages/api/scores.js` | Worker endpoint `/api/scores?week=N&season=YYYY`: fetches ESPN, trims, caches 15s. |
 | `scripts/ingest.mjs` | `npm run ingest -- <files>` applies weekly files to `public/data.json`. |
 | `scripts/check-data.mjs` | `npm run check` sanity-checks `public/data.json`. |
