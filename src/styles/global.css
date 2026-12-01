@@ -62,3 +62,8 @@ input,select{background:var(--sf);color:var(--fg);border:1px solid var(--bd);bor
 .ps.won .s2,.ps.winning .s2{color:var(--ok)}
 .ps.lost .s2,.ps.losing .s2{color:var(--er)}
 .ps.won .p,.ps.lost .p{color:var(--fg)}
+.instb{margin-left:auto;background:0;border:1px solid var(--pr);color:var(--pr);border-radius:99px;padding:4px 10px;font:700 13px var(--d);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.instb:not([hidden])+.pillx{margin-left:0}
+.pillx{white-space:nowrap}.instb .wide{display:none}
+@media(min-width:720px){.instb .wide{display:inline}}
+@media(max-width:419px){.instb:not([hidden])+.pillx{display:none}}

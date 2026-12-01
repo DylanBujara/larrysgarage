@@ -67,6 +67,15 @@ from the uploaded copies.
 - For a visual check use Playwright (pre-installed) and screenshot the tabs via `nav('Scores')` etc.
 - Push work-in-progress to a non-`main` branch to get a Cloudflare preview URL the owner can look at.
 
+## Android app (installable web app)
+
+The site is an installable web app: `public/manifest.webmanifest`, icons in `public/icons/`, and a
+network-first service worker `public/sw.js` (offline fallback only; never caches `/api/`). Chrome on
+Android shows an "Install" option; the header's **Install** button (`#inst`, `installApp()` in `app.js`)
+appears when Chrome allows it. The installed app always loads the live site, so publishing to `main`
+updates the app too — nothing extra to do. If `sw.js` caching logic ever changes, bump `CACHE` in it.
+A Play Store version would need a $25 Google developer account and a Trusted Web Activity wrapper.
+
 ## New season
 
 Set `"season"` in `public/data.json` to the new year and reset `weeks`/`totals`/`note`

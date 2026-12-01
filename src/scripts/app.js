@@ -328,8 +328,22 @@ async function poll() {
   go();
 }
 
+// ---------- installable app (Android "Install app") ----------
+// Chrome fires beforeinstallprompt when the site can be installed; we show our own button for it.
+let installEvt = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; $('#inst').hidden = false; });
+addEventListener('appinstalled', () => { installEvt = null; $('#inst').hidden = true; });
+async function installApp() {
+  if (!installEvt) return;
+  installEvt.prompt();
+  await installEvt.userChoice;
+  installEvt = null;
+  $('#inst').hidden = true;
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+
 // Functions called from inline onclick="..." handlers
-Object.assign(window, { st, setMe, nav, go, loadScores, toggle, mv, rm, clr, fromLean, submit, copyP, setName, drop, dl, lw });
+Object.assign(window, { st, setMe, installApp, nav, go, loadScores, toggle, mv, rm, clr, fromLean, submit, copyP, setName, drop, dl, lw });
 
 fetch('/data.json?' + Date.now())
   .then((r) => r.json())

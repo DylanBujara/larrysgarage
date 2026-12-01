@@ -11,12 +11,15 @@ import '../styles/global.css';
     <meta name="description" content="Larry's Garage football pool: live leaderboards, weekly picks and the Picks Lab." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#0a0d14" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   </head>
   <body>
     <header>
       <div class="hi">
         <div class="brand" onclick="nav('Standings')"><span class="bm d">L</span><span>LARRY'S<b>GARAGE</b></span></div>
         <nav class="top" id="top"></nav>
+        <button id="inst" class="instb" hidden onclick="installApp()">📲 Install<span class="wide"> app</span></button>
         <span id="lp" class="pillx">NFL</span>
       </div>
     </header>

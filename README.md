@@ -4,6 +4,10 @@ Live leaderboard and against-the-spread scoreboard for the Larry's Garage NFL po
 
 **Live site:** https://larrysgarage.crme.workers.dev/
 
+**Get the app on Android:** open the site in Chrome and tap **📲 Install** at the top (or Chrome's ⋮ menu →
+**Install app** / **Add to Home screen**). It gets its own icon and opens full screen, and it always shows the
+latest picks and scores.
+
 **You don't need to run anything yourself.** Open Claude Code on this repository and ask in plain words, e.g.:
 
 - *"Here are this week's files, publish the Week 13 update."* (attach the .xlsx and/or .docx)
