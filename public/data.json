@@ -1378,7 +1378,7 @@
      "BUF",
      "NYJ",
      "NE",
-     null,
+     "MIN",
      "LAR",
      "JAX",
      "SF",
@@ -2214,6 +2214,161 @@
      "CAR"
     ]
    },
+   "scores": {
+    "Erik": 87,
+    "Mellon": 49,
+    "Ian": 74,
+    "Ryan F.": 56,
+    "Michelle": 43,
+    "Emilio": 42,
+    "Akeem": 61,
+    "Dominoes": 79,
+    "Marc": 43,
+    "Blair": 67,
+    "Donna": 28,
+    "J. D.": 66,
+    "Claude": 79,
+    "Rob": 52,
+    "Kphair": 40,
+    "Denzel": 72,
+    "Steve S.": 65,
+    "Jeff": 50,
+    "Jay": 94,
+    "Gloria": 85,
+    "Gil": 65,
+    "Ryan E.": 86,
+    "Frank": 71,
+    "Dylan": 64,
+    "Joyce": 58,
+    "Rick": 82,
+    "Workman": 49,
+    "Janine": 87,
+    "Steve H.": 38,
+    "Cam": 42,
+    "Richard": 53,
+    "Denielle": 62,
+    "Cordeiro": 53,
+    "Kevin": 45,
+    "Mike F.": 43,
+    "Neil": 63,
+    "Darryl": 64,
+    "Tom": 89,
+    "Drakes": 46,
+    "John H.": 66,
+    "Larry": 63,
+    "Glenn": 62,
+    "Mrsrodgers": 54,
+    "Michael": 55,
+    "Bill": 50,
+    "Sam": 86,
+    "Brian": 75,
+    "Josh": 44,
+    "Tanner": 62,
+    "Steve D.": 79,
+    "Ron": 58,
+    "Andy": 66,
+    "Antz": 67,
+    "Wayne": 47,
+    "Zach": 53,
+    "Jordan": 28,
+    "John J.": 95,
+    "Mike D.": 57,
+    "JPFootball": 81,
+    "Chris": 59
+   },
+   "cover": [
+    1,
+    1,
+    0,
+    1,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0
+   ]
+  },
+  "13": {
+   "games": [
+    {
+     "fav": "KC",
+     "spr": 2.5,
+     "dog": "LAR"
+    },
+    {
+     "fav": "DET",
+     "spr": 5.5,
+     "dog": "ATL"
+    },
+    {
+     "fav": "CHI",
+     "spr": 3.5,
+     "dog": "JAX"
+    },
+    {
+     "fav": "CIN",
+     "spr": 7,
+     "dog": "CLE"
+    },
+    {
+     "fav": "GB",
+     "spr": 7,
+     "dog": "NO"
+    },
+    {
+     "fav": "SF",
+     "spr": 6.5,
+     "dog": "NYG"
+    },
+    {
+     "fav": "TB",
+     "spr": 7,
+     "dog": "LAC"
+    },
+    {
+     "fav": "WAS",
+     "spr": 5.5,
+     "dog": "TEN"
+    },
+    {
+     "fav": "PHI",
+     "spr": 4.5,
+     "dog": "ARI"
+    },
+    {
+     "fav": "DEN",
+     "spr": 15,
+     "dog": "MIA"
+    },
+    {
+     "fav": "MIN",
+     "spr": 6.5,
+     "dog": "CAR"
+    },
+    {
+     "fav": "BUF",
+     "spr": 9.5,
+     "dog": "NE"
+    },
+    {
+     "fav": "HOU",
+     "spr": 2.5,
+     "dog": "PIT"
+    },
+    {
+     "fav": "SEA",
+     "spr": 6.5,
+     "dog": "DAL"
+    }
+   ],
+   "picks": {},
    "scores": {},
    "cover": null
   }
@@ -2342,7 +2497,69 @@
    "Mike D.": 767,
    "Antz": 698,
    "John J.": 596
+  },
+  "12": {
+   "Erik": 932,
+   "Mellon": 818,
+   "Ian": 760,
+   "Ryan F.": 909,
+   "Michelle": 817,
+   "Emilio": 757,
+   "Akeem": 896,
+   "Dominoes": 816,
+   "Marc": 756,
+   "Blair": 894,
+   "Donna": 814,
+   "J. D.": 753,
+   "Claude": 884,
+   "Rob": 810,
+   "Kphair": 750,
+   "Denzel": 878,
+   "Steve S.": 805,
+   "Jeff": 738,
+   "Jay": 865,
+   "Gloria": 800,
+   "Gil": 735,
+   "Ryan E.": 864,
+   "Frank": 800,
+   "Dylan": 732,
+   "Joyce": 864,
+   "Rick": 797,
+   "Workman": 732,
+   "Janine": 849,
+   "Steve H.": 796,
+   "Cam": 732,
+   "Richard": 837,
+   "Denielle": 795,
+   "Cordeiro": 730,
+   "Kevin": 837,
+   "Mike F.": 794,
+   "Neil": 725,
+   "Darryl": 835,
+   "Tom": 787,
+   "Drakes": 719,
+   "John H.": 834,
+   "Larry": 785,
+   "Glenn": 713,
+   "Mrsrodgers": 831,
+   "Michael": 778,
+   "Bill": 706,
+   "Sam": 829,
+   "Brian": 771,
+   "Josh": 702,
+   "Tanner": 829,
+   "Steve D.": 765,
+   "Ron": 699,
+   "Andy": 826,
+   "Antz": 765,
+   "Wayne": 699,
+   "Zach": 826,
+   "Jordan": 764,
+   "John J.": 691,
+   "Mike D.": 824,
+   "JPFootball": 762,
+   "Chris": 668
   }
  },
- "note": "ELEVENTH WEEKS WINNER: STEVE H. with 101 pts"
+ "note": "TWELVETH WEEKS WINNER: JOHN J. with a fine total of 95 pts. Well done sir! A very, very, very close 2nd was Jay(94) & 3rd was Tom(89). GOOD LUCK this week."
 }
