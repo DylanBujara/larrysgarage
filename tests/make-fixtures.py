@@ -78,5 +78,12 @@ print("wrote fixtures")
 # Same picks sheet, but the first player left slot 2 blank and typo'd slot 4 ("CCHI").
 gaps = [list(r) for r in rows]
 gaps[1][2] = None
-gaps[1][4] = "XXX"
+gaps[1][4] = "ZZZ"
 xlsx(HERE / "week11-picks-gaps.xlsx", gaps)
+
+# A 13-game week where unused slots 3-1 are filled with "XXX" (as Larry does on bye weeks).
+xxx = [list(r) for r in rows]
+for r in xxx[1:]:
+    if r and isinstance(r[0], str) and r[0] in W11["picks"]:
+        for c in (14, 15, 16): r[c] = "XXX"
+xlsx(HERE / "week11-picks-xxx.xlsx", xxx)

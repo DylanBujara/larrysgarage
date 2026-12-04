@@ -58,13 +58,15 @@ async function readXlsx(rd) {
 // Only player rows are read (stops at the "FAV" games list).
 // Each pick keeps its column: a blank cell stays an empty slot (null) so the picks after it keep
 // their point values. Text that isn't a team is reported in `unknown` and also left empty.
+// Empty slots at the end (fewer than 16 games) are dropped.
 function parsePicks(rows) {
   const w = (rows[0] || []).find((x) => typeof x == 'number'), picks = {}, unknown = [];
   if (!w) throw 'No week number found in cell row 1';
   for (const r of rows) {
     if (r[0] && String(r[0]).startsWith('FAV')) break;
     if (!r[0] || !team(r[1])) continue; // not a player row (title, header, blank)
-    const n = nm(r[0]), cells = Array.from({ length: 16 }, (_, i) => String(r[i + 1] ?? '').trim());
+    // "XXX", "X", "-" or "BYE" = filler Larry puts in unused slots (bye weeks) → treated as blank
+    const n = nm(r[0]), cells = Array.from({ length: 16 }, (_, i) => String(r[i + 1] ?? '').trim().replace(/^(X+|-+|BYE)$/i, ''));
     const p = cells.map((c, i) => {
       if (!c) return null;
       if (!team(c)) unknown.push(`${n}: "${c}" (${16 - i} pts)`);

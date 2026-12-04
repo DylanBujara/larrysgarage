@@ -96,8 +96,15 @@ test('a blank or unreadable pick keeps every other pick in its own slot', async 
   const msg = await ingestFile(D, 'gaps.xlsx', await load('week11-picks-gaps.xlsx'));
   const [name] = Object.keys(want.weeks['11'].picks), exp = [...want.weeks['11'].picks[name]];
   exp[1] = null; // blank → empty 15-point slot
-  exp[3] = null; // "XXX" → empty 13-point slot, reported
+  exp[3] = null; // "ZZZ" → empty 13-point slot, reported
   assert.deepEqual(D.weeks['11'].picks[name], exp);
-  assert.match(msg, /not a team, left empty: .*"XXX" \(13 pts\)/);
+  assert.match(msg, /not a team, left empty: .*"ZZZ" \(13 pts\)/);
   assert.deepEqual(checkData(D).filter((p) => !p.includes('worked out')), []);
+});
+
+test('"XXX" filler in unused slots is treated as no game, not a typo', async () => {
+  const want = await baseline(), D = await baseline();
+  const msg = await ingestFile(D, 'xxx.xlsx', await load('week11-picks-xxx.xlsx'));
+  assert.equal(msg, 'Picks sheet · Week 11: 60 players');
+  assert.deepEqual(D.weeks['11'].picks, want.weeks['11'].picks);
 });
