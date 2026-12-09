@@ -20,7 +20,11 @@ for (const abbr in ALIASES) {
 }
 
 /** Turn any team spelling ("Green Bay", "GBAY", "gb") into an abbreviation, or null. */
-export const team = (s) => LOOKUP[String(s ?? '').toUpperCase().replace(/[^A-Z]/g, '')] || null;
+export const team = (s) => {
+  const k = String(s ?? '').toUpperCase().replace(/[^A-Z]/g, '');
+  // Also forgives a doubled first letter typo, e.g. "BBALTIMORE"
+  return LOOKUP[k] || (k[0] == k[1] && LOOKUP[k.slice(1)]) || null;
+};
 
 /** City, nickname and badge colour for each team. */
 export const TEAM_INFO = {};

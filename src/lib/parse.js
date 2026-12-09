@@ -85,15 +85,18 @@ function parseDocx(doc) {
   const w = +(paras.join(' ').match(/WEEK\s*(\d+)/i) || [])[1];
   if (!w) throw 'No "WEEK n" found';
   const T = tags(doc, 'w:tbl').map((t) => tags(t, 'w:tr').map((r) => tags(r, 'w:tc').map(wordText)));
-  const games = (T[0] || []).slice(1)
-    .map((c) => ({ fav: team(c[0]), spr: parseFloat((c[1] || '').replace(/[^0-9.]/g, '')), dog: team(c[2]) }))
-    .filter((g) => g.fav && g.dog);
+  // Rows that are blank or "XXXX" filler are skipped; any other row we can't read is reported, never dropped silently.
+  const filler = (x) => !String(x ?? '').replace(/[\sX]/gi, '');
+  const rows = (T[0] || []).slice(1).filter((c) => !(filler(c[0]) && filler(c[2])));
+  const games = rows.map((c) => ({ fav: team(c[0]), spr: parseFloat((c[1] || '').replace(/[^0-9.]/g, '')), dog: team(c[2]) }));
+  const unreadable = rows.filter((_, i) => !games[i].fav || !games[i].dog || !(games[i].spr >= 0)).map((c) => `"${nm(c[0])}" ${nm(c[1])} "${nm(c[2])}"`);
+  if (unreadable.length) throw `Couldn't read ${unreadable.length} game row(s): ${unreadable.join('; ')} — add the spelling to src/lib/teams.js`;
   const st = {};
   for (const r of (T[1] || []).slice(1))
     for (let i = 0; i + 4 < r.length; i += 5)
       if (r[i + 1].trim()) st[nm(r[i + 1])] = r.slice(i + 2, i + 5).map((s) => parseInt(s.replace(/\D/g, ''), 10));
   const note = nm(paras.find((p) => /WINNER/i.test(p)) || '');
-  return { w, games, st, note };
+  return { w, games: games.filter((g) => g.fav && g.dog), st, note };
 }
 
 // Match a name from the doc to the spelling already used in the data (case/spacing differences).
@@ -135,10 +138,15 @@ export async function ingestFile(D, fileName, buf) {
     }
     P.scores = sc;
     D.totals[N - 1] = { ...(D.totals[N - 1] || {}), ...t1 };
-    D.totals[N - 2] = { ...(D.totals[N - 2] || {}), ...t2 };
+    // Totals from earlier weeks that are already on file win over the doc's "total before" column
+    // (a typo there once turned 794 into 79). Disagreements are reported.
+    const known = D.totals[N - 2] || {}, fixes = [];
+    for (const c in t2) if (c in known && known[c] !== t2[c]) { fixes.push(`${c}: doc says ${t2[c]}, kept ${known[c]}`); t2[c] = known[c]; }
+    D.totals[N - 2] = { ...known, ...t2 };
     P.cover = inferCover(P);
     if (p.note) D.note = p.note;
-    return `Standings doc · Week ${N}: ${Object.keys(p.st).length} players after Week ${N - 1}, ${p.games.length} new games`;
+    return `Standings doc · Week ${N}: ${Object.keys(p.st).length} players after Week ${N - 1}, ${p.games.length} new games` +
+      (fixes.length ? ` — previous totals that didn't match our records: ${fixes.join('; ')}` : '');
   }
   throw 'Please use .xlsx or .docx files';
 }

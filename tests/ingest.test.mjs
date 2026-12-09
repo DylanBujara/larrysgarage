@@ -108,3 +108,19 @@ test('"XXX" filler in unused slots is treated as no game, not a typo', async () 
   assert.equal(msg, 'Picks sheet · Week 11: 60 players');
   assert.deepEqual(D.weeks['11'].picks, want.weeks['11'].picks);
 });
+
+test('team names: doubled first letter is forgiven', async () => {
+  const { team } = await import('../src/lib/teams.js');
+  assert.equal(team('BBALTIMORE'), 'BAL');
+  assert.equal(team('+Minnesota'), 'MIN');
+  assert.equal(team('*JACKSONVILLE'), 'JAX');
+  assert.equal(team('XXXXXXXX'), null);
+});
+
+test('a typo in the doc\'s "total before" column does not overwrite the official total', async () => {
+  const D = await baseline(), [name] = Object.keys(D.totals['10']), real = D.totals['10'][name];
+  D.totals['10'][name] = real + 1; // pretend our record differs from what the doc says
+  const msg = await ingestFile(D, 'w12.docx', await load('week12-standings.docx'));
+  assert.equal(D.totals['10'][name], real + 1);
+  assert.match(msg, new RegExp(`didn't match our records: ${name.replace('.', '\\.')}: doc says ${real}, kept ${real + 1}`));
+});
