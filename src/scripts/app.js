@@ -55,6 +55,10 @@ const ICONS = {
 };
 const svg = (k, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
 const TABS = Object.keys(ICONS);
+// Phone bottom bar: every tab except Upload, then the lime "My picks" button that opens the dock.
+const BAR_TABS = TABS.filter((k) => k != 'Upload');
+ICONS.mine = '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>';
+const toggleDock = () => { st.dockOpen = !st.dockOpen; lw('lg-dock', st.dockOpen ? '1' : '0'); go(); };
 const pickRow = (w, t, i) => {
   if (!t) return `<div class="ps pending"><span class="p">${16 - i}</span><b class="d" style="font-size:17px;color:var(--mf)">No pick</b></div>`;
   const s = pstate(w, t);
@@ -306,7 +310,8 @@ function nav(t) { st.tab = t; go(); }
 function go(keepFocus) {
   const q = $('#q'), pos = q && q.selectionStart, sc = $('#dc')?.scrollTop;
   $('#top').innerHTML = TABS.map((k) => `<button class="${k == st.tab ? 'on' : ''}" onclick="nav('${k}')">${k}</button>`).join('');
-  $('#bn').innerHTML = TABS.map((k) => `<button class="${k == st.tab ? 'on' : ''}" onclick="nav('${k}')">${svg(k)}<span>${k}</span></button>`).join('');
+  $('#bn').innerHTML = BAR_TABS.map((k) => `<button class="${k == st.tab ? 'on' : ''}" onclick="nav('${k}')">${svg(k)}<span>${k}</span></button>`).join('') +
+    `<button class="mpb${st.dockOpen ? ' open' : ''}" onclick="toggleDock()">${svg('mine')}<span>My picks</span>${liveN() ? '<span class="dot"></span>' : ''}</button>`;
   const n = liveN();
   $('#lp').className = 'pillx ' + (n ? 'lv' : '');
   $('#lp').innerHTML = n ? `<span class="dot"></span> ${n} LIVE` : `NFL ${esc(D.season)}`;
@@ -343,7 +348,7 @@ async function installApp() {
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
 // Functions called from inline onclick="..." handlers
-Object.assign(window, { st, setMe, installApp, nav, go, loadScores, toggle, mv, rm, clr, fromLean, submit, copyP, setName, drop, dl, lw });
+Object.assign(window, { st, setMe, toggleDock, installApp, nav, go, loadScores, toggle, mv, rm, clr, fromLean, submit, copyP, setName, drop, dl, lw });
 
 fetch('/data.json?' + Date.now())
   .then((r) => r.json())

@@ -67,3 +67,11 @@ input,select{background:var(--sf);color:var(--fg);border:1px solid var(--bd);bor
 .pillx{white-space:nowrap}.instb .wide{display:none}
 @media(min-width:720px){.instb .wide{display:inline}}
 @media(max-width:419px){.instb:not([hidden])+.pillx{display:none}}
+
+/* Phone: "My picks" lives in the bottom bar (lime) instead of floating; the floating pill is desktop-only */
+.bn button.mpb{position:relative;margin:6px;padding:6px 4px;border-radius:12px;background:var(--pr);color:var(--prf);font-weight:800}
+.bn button.mpb.open{box-shadow:inset 0 0 0 2px var(--prf)}
+.bn button.mpb .dot{position:absolute;top:5px;right:8px}
+@media(max-width:719px){.dockp{display:none}}
+/* Bigger Live / Build switch at the top of the My picks dock */
+.db{align-items:center;gap:8px;padding:10px 12px}.db .seg{flex:1;padding:4px}.db .seg button{flex:1;padding:10px 12px;font-size:17px;display:flex;justify-content:center;align-items:center;gap:6px}.db .x{font-size:24px;padding:4px 8px}
