@@ -4508,6 +4508,170 @@
      "TB"
     ]
    },
+   "scores": {
+    "Akeem": 88,
+    "Gloria": 77,
+    "JPFootball": 87,
+    "Blair": 77,
+    "Zach": 57,
+    "Emilio": 62,
+    "Denzel": 77,
+    "Steve S.": 51,
+    "Cordeiro": 78,
+    "Ryan F.": 65,
+    "Kevin": 50,
+    "Steve D.": 93,
+    "Erik": 58,
+    "Mrsrodgers": 67,
+    "Jordan": 51,
+    "Joyce": 97,
+    "Denielle": 59,
+    "Workman": 68,
+    "Claude": 55,
+    "Michelle": 56,
+    "Antz": 49,
+    "Jay": 79,
+    "Dominoes": 74,
+    "Wayne": 65,
+    "Ryan E.": 71,
+    "Darryl": 32,
+    "Brian": 45,
+    "Richard": 60,
+    "Larry": 74,
+    "Ian": 51,
+    "Mike D.": 61,
+    "Mellon": 61,
+    "Glenn": 64,
+    "Sam": 68,
+    "Steve H.": 51,
+    "Josh": 73,
+    "Andy": 85,
+    "Kphair": 86,
+    "Dylan": 70,
+    "Frank": 89,
+    "Tom": 53,
+    "Gil": 80,
+    "Donna": 71,
+    "Marc": 55,
+    "Bill": 72,
+    "John H.": 62,
+    "Neil": 95,
+    "Cam": 55,
+    "Janine": 29,
+    "J. D.": 68,
+    "Drakes": 63,
+    "Tanner": 70,
+    "Michael": 31,
+    "Ron": 71,
+    "Rick": 63,
+    "Jeff": 60,
+    "John J.": 69,
+    "Rob": 53,
+    "Mike F.": 38,
+    "Chris": 53
+   },
+   "cover": [
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  "15": {
+   "games": [
+    {
+     "fav": "SF",
+     "spr": 11.5,
+     "dog": "LAC"
+    },
+    {
+     "fav": "SEA",
+     "spr": 11,
+     "dog": "PHI"
+    },
+    {
+     "fav": "BUF",
+     "spr": 2.5,
+     "dog": "CHI"
+    },
+    {
+     "fav": "WAS",
+     "spr": 5.5,
+     "dog": "ATL"
+    },
+    {
+     "fav": "PIT",
+     "spr": 2.5,
+     "dog": "BAL"
+    },
+    {
+     "fav": "CIN",
+     "spr": 3.5,
+     "dog": "CAR"
+    },
+    {
+     "fav": "NYG",
+     "spr": 2.5,
+     "dog": "CLE"
+    },
+    {
+     "fav": "GB",
+     "spr": 13.5,
+     "dog": "MIA"
+    },
+    {
+     "fav": "HOU",
+     "spr": 3,
+     "dog": "JAX"
+    },
+    {
+     "fav": "TEN",
+     "spr": 1.5,
+     "dog": "IND"
+    },
+    {
+     "fav": "TB",
+     "spr": 6.5,
+     "dog": "NO"
+    },
+    {
+     "fav": "NYJ",
+     "spr": 3.5,
+     "dog": "ARI"
+    },
+    {
+     "fav": "LAR",
+     "spr": 3.5,
+     "dog": "DAL"
+    },
+    {
+     "fav": "DEN",
+     "spr": 6.5,
+     "dog": "LV"
+    },
+    {
+     "fav": "MIN",
+     "spr": 3.5,
+     "dog": "DET"
+    },
+    {
+     "fav": "KC",
+     "spr": 10.5,
+     "dog": "NE"
+    }
+   ],
+   "picks": {},
    "scores": {},
    "cover": null
   }
@@ -4760,7 +4924,69 @@
    "Andy": 893,
    "Brian": 830,
    "Chris": 722
+  },
+  "14": {
+   "Akeem": 1061,
+   "Gloria": 955,
+   "JPFootball": 886,
+   "Blair": 1050,
+   "Zach": 950,
+   "Emilio": 885,
+   "Denzel": 1046,
+   "Steve S.": 949,
+   "Cordeiro": 884,
+   "Ryan F.": 1039,
+   "Kevin": 949,
+   "Steve D.": 882,
+   "Erik": 1027,
+   "Mrsrodgers": 941,
+   "Jordan": 881,
+   "Joyce": 1024,
+   "Denielle": 933,
+   "Workman": 880,
+   "Claude": 1016,
+   "Michelle": 931,
+   "Antz": 879,
+   "Jay": 1006,
+   "Dominoes": 930,
+   "Wayne": 876,
+   "Ryan E.": 990,
+   "Darryl": 925,
+   "Brian": 875,
+   "Richard": 986,
+   "Larry": 918,
+   "Ian": 867,
+   "Mike D.": 984,
+   "Mellon": 916,
+   "Glenn": 863,
+   "Sam": 981,
+   "Steve H.": 912,
+   "Josh": 853,
+   "Andy": 978,
+   "Kphair": 902,
+   "Dylan": 853,
+   "Frank": 974,
+   "Tom": 902,
+   "Gil": 847,
+   "Donna": 968,
+   "Marc": 898,
+   "Bill": 847,
+   "John H.": 965,
+   "Neil": 896,
+   "Cam": 841,
+   "Janine": 959,
+   "J. D.": 896,
+   "Drakes": 838,
+   "Tanner": 958,
+   "Michael": 896,
+   "Ron": 821,
+   "Rick": 958,
+   "Jeff": 892,
+   "John J.": 809,
+   "Rob": 958,
+   "Mike F.": 890,
+   "Chris": 775
   }
  },
- "note": "THIRTEENTH WEEKS WINNER: WAYNE with a great total of 112 pts. Well done sir! A distant 2nd was Mike D.(99) & 3rd was Rick(98). GOOD LUCK this week!"
+ "note": "FOURTEENTH WEEKS WINNER: JOYCE with a fine total of 97 pts. Well done young Lady! A very, very close 2nd was Neil(95) & 3rd was Steve D.(93). GOOD LUCK!"
 }
