@@ -75,3 +75,11 @@ input,select{background:var(--sf);color:var(--fg);border:1px solid var(--bd);bor
 @media(max-width:719px){.dockp{display:none}}
 /* Bigger Live / Build switch at the top of the My picks dock */
 .db{align-items:center;gap:8px;padding:10px 12px}.db .seg{flex:1;padding:4px}.db .seg button{flex:1;padding:10px 12px;font-size:17px;display:flex;justify-content:center;align-items:center;gap:6px}.db .x{font-size:24px;padding:4px 8px}
+
+/* Picks tab: big centred "Build my picks" button at the top */
+.cta{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin:4px 0 22px}
+.ctab{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:440px;padding:18px 24px;border:0;border-radius:16px;background:var(--pr);color:var(--prf);font:800 24px var(--d);text-transform:uppercase;letter-spacing:.06em;box-shadow:0 0 0 4px rgba(184,245,60,.18),0 10px 28px rgba(0,0,0,.45);cursor:pointer;animation:ctap 2.4s ease-in-out infinite}
+.ctab:active{transform:scale(.98)}
+.cta p{margin:0;color:var(--mf);font-size:14px;max-width:440px}
+@keyframes ctap{0%,100%{box-shadow:0 0 0 4px rgba(184,245,60,.18),0 10px 28px rgba(0,0,0,.45)}50%{box-shadow:0 0 0 9px rgba(184,245,60,.08),0 10px 28px rgba(0,0,0,.45)}}
+@media(prefers-reduced-motion:reduce){.ctab{animation:none}}

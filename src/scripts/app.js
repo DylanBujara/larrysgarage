@@ -57,6 +57,8 @@ const svg = (k, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" 
 const TABS = Object.keys(ICONS);
 // Phone bottom bar: every tab except Upload, then the lime "My picks" button that opens the dock.
 const BAR_TABS = TABS.filter((k) => k != 'Upload');
+// What each tab is called on screen (the key stays the same internally). The phone bar needs a short name.
+const LABEL = { Picks: 'Select Picks & Send to Larry' }, BAR_LABEL = { Picks: 'Pick & Send' };
 ICONS.mine = '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>';
 const toggleDock = () => { st.dockOpen = !st.dockOpen; lw('lg-dock', st.dockOpen ? '1' : '0'); go(); };
 const pickRow = (w, t, i) => {
@@ -244,7 +246,7 @@ function picksLab() {
     const at = B.slots.indexOf(a), k = at >= 0 ? pts(at) : null;
     return `<button class="pbt ${k != null ? 'on' : ''} ${B.slots.includes(o) ? 'ot' : ''}" ${open ? '' : 'disabled'} onclick="toggle('${a}')">${badge(a, 20)}<span><small>${side}</small><strong>${a} <span>${a == g.fav ? '−' : '+'}${fmt(g.spr)}</span></strong></span>${k != null ? `<span class="k">${k}</span>` : ''}</button>`;
   };
-  return `<section class="hero"><div><p class="kick">Against the spread · this season</p><h1 class="title">Picks Lab</h1></div><div class="ctl" style="margin:0"><button class="btn" onclick="st.dockOpen=true;st.dtab='build';go()">Build my picks</button>${weekSelect(ws, w, 'st.pw=+this.value;go()')}</div></section><div class="grid">${ins.map((r) => {
+  return `<div class="cta"><button class="ctab" onclick="st.dockOpen=true;st.dtab='build';lw('lg-dock','1');go()">${svg('mine', 26)}<span>Build my picks</span></button><p>${locked() ? `Week ${bw()} picks are closed — games have started.` : `Pick a team in every Week ${bw()} game, rank them, then send them to Larry.`}</p></div><section class="hero"><div><p class="kick">Against the spread · this season</p><h1 class="title">Select Picks &amp; Send to Larry</h1></div><div class="ctl" style="margin:0">${weekSelect(ws, w, 'st.pw=+this.value;go()')}</div></section><div class="grid">${ins.map((r) => {
     const g = r.g, p = Math.round(r.p * 100);
     return `<article class="pc"><div class="ph"><div class="pts" title="Suggested confidence points"><span>${r.pts}</span><small>suggested pts</small></div><div class="pbs">${btn(g.fav, 'Fav', g.dog, g)}<span class="at">vs</span>${btn(g.dog, 'Dog', g.fav, g)}</div></div><div class="mt"><div class="l"><span>${g.fav} covers <strong>${p}%</strong></span><span><strong>${100 - p}%</strong> ${g.dog} covers</span></div><div class="pb"><span style="width:${p}%"></span></div><div class="sub" style="margin-top:4px">${r.lean ? `Lean: ${r.lean} (${Math.round(Math.max(r.p, 1 - r.p) * 100)}%)` : 'Toss-up'}</div></div><div class="ta">${col(r.f, 'fav', g)}${col(r.d, 'dog', g)}</div><div class="fs">${r.sim.n ? `Favourites laying ${r.sim.rg} have covered ${r.sim.c} of ${r.sim.n} this season.` : 'No finished games at a similar spread yet.'}</div></article>`;
   }).join('')}</div>`;
@@ -309,8 +311,8 @@ const VIEWS = { Standings: standings, Scores: scores, Picks: picksLab, 'Side Que
 function nav(t) { st.tab = t; go(); }
 function go(keepFocus) {
   const q = $('#q'), pos = q && q.selectionStart, sc = $('#dc')?.scrollTop;
-  $('#top').innerHTML = TABS.map((k) => `<button class="${k == st.tab ? 'on' : ''}" onclick="nav('${k}')">${k}</button>`).join('');
-  $('#bn').innerHTML = BAR_TABS.map((k) => `<button class="${k == st.tab ? 'on' : ''}" onclick="nav('${k}')">${svg(k)}<span>${k}</span></button>`).join('') +
+  $('#top').innerHTML = TABS.map((k) => `<button class="${k == st.tab ? 'on' : ''}" onclick="nav('${k}')">${LABEL[k] || k}</button>`).join('');
+  $('#bn').innerHTML = BAR_TABS.map((k) => `<button class="${k == st.tab ? 'on' : ''}" onclick="nav('${k}')">${svg(k)}<span>${BAR_LABEL[k] || k}</span></button>`).join('') +
     `<button class="mpb${st.dockOpen ? ' open' : ''}" onclick="toggleDock()">${svg('mine')}<span>My picks</span>${liveN() ? '<span class="dot"></span>' : ''}</button>`;
   const n = liveN();
   $('#lp').className = 'pillx ' + (n ? 'lv' : '');
