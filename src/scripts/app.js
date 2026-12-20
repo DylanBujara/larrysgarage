@@ -208,6 +208,26 @@ function sheetHtml() {
   return `<div class="ov2" onclick="if(event.target==this){st.sheet=null;go()}"><div class="sheet"><div style="display:flex;gap:12px;align-items:center">${avatar(n, 52)}<div><h2 style="font-size:26px">${esc(n)}</h2><div class="sub">#${R[n]} overall · ${D.totals[l][n]} pts</div></div></div>${pw ? `<div class="sh">Week ${pw} picks</div>${D.weeks[pw].picks[n].map((t, i) => pickRow(pw, t, i)).join('')}` : ''}<div class="sh">Weekly results</div>${hist}</div></div>`;
 }
 
+// ---------- live field: who has the ball, where, and what down ----------
+// Away end zone on the left, home on the right (same order as the team rows). sit comes from src/lib/espn.js.
+function field(sit, away, home) {
+  const at = (y) => `${8 + Math.max(0, Math.min(100, y)) * 0.84}%`; // yards from the away goal line → % across the drawing
+  const hasSpot = sit.x != null, goal = /goal/i.test(sit.sdd || '');
+  const fd = hasSpot && sit.dir && sit.dist != null && !goal ? sit.x + sit.dir * sit.dist : null;
+  const down = sit.sdd ? sit.sdd.replace(/^(\S+ & \S+).*/, '$1') : '', spot = sit.dd && sit.dd.includes(' at ') ? sit.dd.split(' at ').pop() : '';
+  const lines = [10, 20, 30, 40, 50, 60, 70, 80, 90].map((y) => `<i style="left:${at(y)}"></i>`).join('');
+  const nums = [10, 20, 30, 40, 50, 60, 70, 80, 90].map((y) => `<em style="left:${at(y)}">${y <= 50 ? y : 100 - y}</em>`).join('');
+  const ez = (a, side) => `<div class="ez ${side}" style="--c:${TI[a]?.col || '#334'}"><span>${esc(a)}</span></div>`;
+  return `<div class="fld-w${sit.rz ? ' rz' : ''}">
+    <div class="fld-h">${sit.poss ? `${badge(sit.poss, 18)}<b>${esc(sit.poss)} ball</b>` : '<b>Live</b>'}${down ? `<span class="dn">${esc(down)}</span>` : ''}${spot ? `<span class="spot">at ${esc(spot)}</span>` : ''}${sit.rz ? '<span class="rzt">Red zone</span>' : ''}</div>
+    <div class="fld">${ez(away, 'l')}${ez(home, 'r')}<div class="yl">${lines}${nums}</div>
+      ${fd != null && fd > 0 && fd < 100 ? `<div class="fdl" style="left:${at(fd)}" title="First down line"></div>` : ''}
+      ${hasSpot ? `<div class="los" style="left:${at(sit.x)}"></div><div class="ball ${sit.dir > 0 ? 'r' : sit.dir < 0 ? 'l' : ''}" style="left:${at(sit.x)}"><span></span></div>` : ''}
+    </div>
+    ${sit.lp ? `<div class="lp"><b>Last play:</b> ${esc(sit.lp)}</div>` : ''}
+  </div>`;
+}
+
 // ---------- tab: Scores ----------
 function scores() {
   const ws = wk().filter((w) => D.weeks[w].games.length).reverse(), w = ws.includes(st.sw) ? st.sw : CUR(), W = D.weeks[w], E = ES[w];
@@ -225,13 +245,13 @@ function scores() {
     }
     const picks = Object.values(W.picks), fp = picks.filter((p) => p.includes(g.fav)).length, tp = picks.filter((p) => p.includes(g.fav) || p.includes(g.dog)).length, pc = tp ? Math.round((fp / tp) * 100) : 0;
     const s = lv ? `<span class="st lv"><span class="dot"></span>${esc(e.detail)}</span>` : fin ? '<span class="st fi">Final</span>' : e?.date ? `<span>${new Date(e.date).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</span>` : '<span>Upcoming</span>';
-    const sit = lv && e.sit ? [e.sit.shortDownDistanceText || e.sit.downDistanceText, e.sit.possessionText].filter(Boolean).join(' · ') : '';
+    const sit = lv && e.sit ? e.sit : null;
     const teamRow = (a) => {
       const t = TI[a] || {}, me = e && (e.home.abbr == a ? e.home : e.away), them = e && (e.home.abbr == a ? e.away : e.home);
       const sv = e ? me.score : null, win = fin && e && sv != null && sv > them.score;
-      return `<div class="tm ${win ? 'w' : ''}">${badge(a, 28)}<div class="n">${esc(t.c || a)} <small>${esc(t.n || '')}</small></div><span class="ln ${a == g.fav ? 'f' : ''}">${a == g.fav ? '−' : '+'}${fmt(g.spr)}</span><span class="s">${sv ?? '–'}</span></div>`;
+      return `<div class="tm ${win ? 'w' : ''}">${badge(a, 28)}<div class="n">${esc(t.c || a)} <small>${esc(t.n || '')}</small>${sit?.poss == a ? ' <span class="hasb" title="Has the ball"></span>' : ''}</div><span class="ln ${a == g.fav ? 'f' : ''}">${a == g.fav ? '−' : '+'}${fmt(g.spr)}</span><span class="s">${sv ?? '–'}</span></div>`;
     };
-    return `<article class="gc ${lv ? 'lv' : ''}"><div class="gh">${s}<span>${e?.bc || ''}</span></div>${[away, home].map(teamRow).join('')}<div class="cv ${ct}">${esc(cv)}</div>${tp ? `<div class="fs"><div style="display:flex;justify-content:space-between"><span>${g.fav} ${pc}%</span><span>league picks</span><span>${100 - pc}% ${g.dog}</span></div><div class="pb"><span style="width:${pc}%"></span></div></div>` : ''}${sit ? `<div class="fs">🏈 ${esc(sit)}</div>` : ''}</article>`;
+    return `<article class="gc ${lv ? 'lv' : ''}"><div class="gh">${s}<span>${e?.bc || ''}</span></div>${[away, home].map(teamRow).join('')}<div class="cv ${ct}">${esc(cv)}</div>${tp ? `<div class="fs"><div style="display:flex;justify-content:space-between"><span>${g.fav} ${pc}%</span><span>league picks</span><span>${100 - pc}% ${g.dog}</span></div><div class="pb"><span style="width:${pc}%"></span></div></div>` : ''}${sit ? field(sit, away, home) : ''}</article>`;
   }).join('');
   const nl = W.games.filter((g, i) => gres(w, i).st == 'in').length, nf = W.games.filter((g, i) => gres(w, i).st == 'post').length;
   return `<section class="hero"><div><p class="kick">Live NFL · against the spread</p><h1 class="title">Week ${w} Scoreboard</h1><p class="sub">${nl} live · ${nf} final · ${W.games.length} on the league slate${E?.at ? ` · feed ${new Date(E.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}` : ''}</p></div>${weekSelect(ws, w, 'st.sw=+this.value;loadScores(+this.value).then(go);go()')}</section>${E && !E.ok ? '<div class="err">Live feed hiccup — showing the last scores we had.</div>' : ''}<div class="grid">${cards}</div><p class="rule">Rule: the favourite must beat the spread. A push goes to the underdog.</p>`;
