@@ -111,3 +111,41 @@ input,select{background:var(--sf);color:var(--fg);border:1px solid var(--bd);bor
 .fld .ball.l::before{border-right:7px solid #fff;margin-right:2px}
 .lp{margin-top:6px;font-size:12px;color:var(--mf);line-height:1.35}
 .lp b{color:var(--fg);font-weight:600}
+
+/* Short team names: only used in the 2-wide phone scoreboard */
+.tm .n .ab{display:none}
+/* Phone scoreboard: two games per row, compact cards */
+@media(max-width:719px){
+  .sg{grid-template-columns:1fr 1fr;gap:8px}
+  .sg .gc{padding:9px 8px;border-radius:12px;min-width:0}
+  .sg .gh{font-size:10.5px;margin-bottom:4px;gap:4px}
+  .sg .gh>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sg .tm{gap:6px;padding:3px 0}
+  .sg .tm .tb{width:22px!important;height:22px!important}
+  .sg .tm .n{font-size:16px;min-width:0}
+  .sg .tm .n .full{display:none}.sg .tm .n .ab{display:inline}
+  .sg .tm .ln{font-size:11px}
+  .sg .tm .s{font-size:21px;min-width:22px}
+  .sg .cv{font-size:11px;margin-top:4px;padding-top:6px}
+  .sg .fs{font-size:10.5px;margin-top:6px}.sg .lpk{display:none}
+  .sg .fld-w{margin-top:7px;padding-top:7px}
+  .sg .fld-h{gap:4px 5px;margin-bottom:6px;font-size:11px}
+  .sg .fld-h b{font-size:13px}.sg .fld-h .tb{display:none}
+  .sg .fld-h .dn{font-size:12.5px;padding:1px 5px}
+  .sg .fld-h .rzt{font-size:10px;padding:1px 5px}
+  .sg .fld{height:32px;border-radius:6px}
+  .sg .fld .yl em{display:none}
+  .sg .fld .ez span{font-size:8px}
+  .sg .fld .ball span{width:15px;height:9px}.sg .fld .ball span::after{left:4px;right:4px;top:3.5px}
+  .sg .fld .ball.r::after{border-left-width:5px;border-top-width:4px;border-bottom-width:4px}
+  .sg .fld .ball.l::before{border-right-width:5px;border-top-width:4px;border-bottom-width:4px}
+  .sg .lp{font-size:10.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+}
+/* Pull-to-refresh indicator (our own, so it works in the installed app too) */
+html,body{overscroll-behavior-y:contain}
+#ptr{position:fixed;top:0;left:50%;z-index:90;transform:translate(-50%,-60px);opacity:0;display:flex;align-items:center;gap:8px;padding:8px 14px;margin-top:env(safe-area-inset-top,0);border-radius:99px;background:var(--pop);border:1px solid var(--bd);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:13px;pointer-events:none;transition:transform .25s,opacity .25s}
+#ptr b{font-weight:600;color:var(--fg)}
+#ptr .sp{width:16px;height:16px;border-radius:50%;border:2px solid var(--mf);border-top-color:var(--pr);transition:transform .2s}
+#ptr.go .sp{transform:rotate(180deg);border-color:var(--pr)}
+#ptr.busy .sp{animation:ptrs .7s linear infinite}
+@keyframes ptrs{to{transform:rotate(360deg)}}

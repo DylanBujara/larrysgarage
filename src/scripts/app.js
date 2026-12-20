@@ -249,12 +249,12 @@ function scores() {
     const teamRow = (a) => {
       const t = TI[a] || {}, me = e && (e.home.abbr == a ? e.home : e.away), them = e && (e.home.abbr == a ? e.away : e.home);
       const sv = e ? me.score : null, win = fin && e && sv != null && sv > them.score;
-      return `<div class="tm ${win ? 'w' : ''}">${badge(a, 28)}<div class="n">${esc(t.c || a)} <small>${esc(t.n || '')}</small>${sit?.poss == a ? ' <span class="hasb" title="Has the ball"></span>' : ''}</div><span class="ln ${a == g.fav ? 'f' : ''}">${a == g.fav ? '−' : '+'}${fmt(g.spr)}</span><span class="s">${sv ?? '–'}</span></div>`;
+      return `<div class="tm ${win ? 'w' : ''}">${badge(a, 28)}<div class="n"><span class="full">${esc(t.c || a)} <small>${esc(t.n || '')}</small></span><span class="ab">${esc(a)}</span>${sit?.poss == a ? ' <span class="hasb" title="Has the ball"></span>' : ''}</div><span class="ln ${a == g.fav ? 'f' : ''}">${a == g.fav ? '−' : '+'}${fmt(g.spr)}</span><span class="s">${sv ?? '–'}</span></div>`;
     };
-    return `<article class="gc ${lv ? 'lv' : ''}"><div class="gh">${s}<span>${e?.bc || ''}</span></div>${[away, home].map(teamRow).join('')}<div class="cv ${ct}">${esc(cv)}</div>${tp ? `<div class="fs"><div style="display:flex;justify-content:space-between"><span>${g.fav} ${pc}%</span><span>league picks</span><span>${100 - pc}% ${g.dog}</span></div><div class="pb"><span style="width:${pc}%"></span></div></div>` : ''}${sit ? field(sit, away, home) : ''}</article>`;
+    return `<article class="gc ${lv ? 'lv' : ''}"><div class="gh">${s}<span>${e?.bc || ''}</span></div>${[away, home].map(teamRow).join('')}<div class="cv ${ct}">${esc(cv)}</div>${tp ? `<div class="fs"><div style="display:flex;justify-content:space-between"><span>${g.fav} ${pc}%</span><span class="lpk">league picks</span><span>${100 - pc}% ${g.dog}</span></div><div class="pb"><span style="width:${pc}%"></span></div></div>` : ''}${sit ? field(sit, away, home) : ''}</article>`;
   }).join('');
   const nl = W.games.filter((g, i) => gres(w, i).st == 'in').length, nf = W.games.filter((g, i) => gres(w, i).st == 'post').length;
-  return `<section class="hero"><div><p class="kick">Live NFL · against the spread</p><h1 class="title">Week ${w} Scoreboard</h1><p class="sub">${nl} live · ${nf} final · ${W.games.length} on the league slate${E?.at ? ` · feed ${new Date(E.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}` : ''}</p></div>${weekSelect(ws, w, 'st.sw=+this.value;loadScores(+this.value).then(go);go()')}</section>${E && !E.ok ? '<div class="err">Live feed hiccup — showing the last scores we had.</div>' : ''}<div class="grid">${cards}</div><p class="rule">Rule: the favourite must beat the spread. A push goes to the underdog.</p>`;
+  return `<section class="hero"><div><p class="kick">Live NFL · against the spread</p><h1 class="title">Week ${w} Scoreboard</h1><p class="sub">${nl} live · ${nf} final · ${W.games.length} on the league slate${E?.at ? ` · feed ${new Date(E.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}` : ''}</p></div>${weekSelect(ws, w, 'st.sw=+this.value;loadScores(+this.value).then(go);go()')}</section>${E && !E.ok ? '<div class="err">Live feed hiccup — showing the last scores we had.</div>' : ''}<div class="grid sg">${cards}</div><p class="rule">Rule: the favourite must beat the spread. A push goes to the underdog.</p>`;
 }
 
 // ---------- tab: Picks (Picks Lab) ----------
@@ -354,6 +354,40 @@ async function poll() {
   await Promise.all([...new Set([CUR(), L()])].map(loadScores));
   go();
 }
+
+// ---------- pull down to refresh (phones) ----------
+// Drag down from the top of the page to reload the pool data (standings, picks) and the live scores.
+async function refreshAll() {
+  try { D = await (await fetch('/data.json?' + Date.now())).json(); } catch (e) { /* keep what we have */ }
+  await poll();
+}
+(() => {
+  const el = document.createElement('div');
+  el.id = 'ptr';
+  el.innerHTML = '<span class="sp"></span><b>Pull to refresh</b>';
+  document.body.appendChild(el);
+  let y0 = null, pull = 0, busy = false;
+  const set = (d, txt) => { el.style.transform = `translate(-50%,${Math.min(d, 90) - 60}px)`; el.style.opacity = Math.min(1, d / 50); if (txt) el.querySelector('b').textContent = txt; el.classList.toggle('go', d >= 70); };
+  addEventListener('touchstart', (e) => {
+    if (busy || scrollY > 0 || e.touches.length > 1 || e.target.closest('.dock,.sheet,.ov2,select,input')) return;
+    y0 = e.touches[0].clientY; pull = 0; el.style.transition = 'none';
+  }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    if (y0 == null) return;
+    pull = (e.touches[0].clientY - y0) * 0.5;
+    if (pull <= 0 || scrollY > 0) { pull = 0; set(0); return; }
+    set(pull, pull >= 70 ? 'Release to refresh' : 'Pull to refresh');
+  }, { passive: true });
+  addEventListener('touchend', async () => {
+    if (y0 == null) return;
+    y0 = null; el.style.transition = '';
+    if (pull < 70) return set(0);
+    busy = true; el.classList.add('busy'); set(80, 'Refreshing…');
+    await refreshAll();
+    set(80, 'Updated ✓'); el.classList.remove('busy');
+    setTimeout(() => { set(0); busy = false; }, 700);
+  });
+})();
 
 // ---------- installable app (Android "Install app") ----------
 // Chrome fires beforeinstallprompt when the site can be installed; we show our own button for it.
