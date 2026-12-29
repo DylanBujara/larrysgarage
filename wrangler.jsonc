@@ -5,5 +5,8 @@
   "compatibility_date": "2026-11-18",
   "main": "@astrojs/cloudflare/entrypoints/server",
   "assets": { "binding": "ASSETS", "directory": "./dist" },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Storage for what the commissioner publishes from the Upload page (src/lib/store.js).
+  // No id needed: Cloudflare creates it automatically on the first deploy.
+  "kv_namespaces": [{ "binding": "POOL" }]
 }

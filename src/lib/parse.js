@@ -6,7 +6,7 @@
 // Works in the browser (Upload tab) and in Node (scripts/ingest.mjs). No libraries needed in the
 // browser; in Node a DOMParser is provided by @xmldom/xmldom.
 
-import { team } from './teams.js';
+import { team, teamLoose } from './teams.js';
 import { inferCover } from './pool.js';
 
 const nm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
@@ -60,7 +60,7 @@ async function readXlsx(rd) {
 // their point values. Text that isn't a team is reported in `unknown` and also left empty.
 // Empty slots at the end (fewer than 16 games) are dropped.
 function parsePicks(rows) {
-  const w = (rows[0] || []).find((x) => typeof x == 'number'), picks = {}, unknown = [];
+  const w = (rows[0] || []).find((x) => typeof x == 'number'), picks = {}, unknown = [], slots = [];
   if (!w) throw 'No week number found in cell row 1';
   for (const r of rows) {
     if (r[0] && String(r[0]).startsWith('FAV')) break;
@@ -69,18 +69,18 @@ function parsePicks(rows) {
     const n = nm(r[0]), cells = Array.from({ length: 16 }, (_, i) => String(r[i + 1] ?? '').trim().replace(/^(X+|-+|BYE)$/i, ''));
     const p = cells.map((c, i) => {
       if (!c) return null;
-      if (!team(c)) unknown.push(`${n}: "${c}" (${16 - i} pts)`);
+      if (!team(c)) { unknown.push(`${n}: "${c}" (${16 - i} pts)`); slots.push({ name: n, i, text: c }); }
       return team(c);
     });
     while (p.length && p[p.length - 1] == null && !cells[p.length - 1]) p.pop(); // weeks with < 16 games
     picks[n] = p;
   }
-  return { w, picks, unknown };
+  return { w, picks, unknown, slots };
 }
 
 // Standings doc layout: text contains "WEEK n". Table 1 = games (fav | spread | dog).
 // Table 2 = standings in blocks of 5 cells: [rank, name, week score, total before, total after].
-function parseDocx(doc) {
+function parseDocx(doc, lenient) {
   const body = doc.getElementsByTagName('w:body')[0], paras = tags(body, 'w:p').map(wordText);
   const w = +(paras.join(' ').match(/WEEK\s*(\d+)/i) || [])[1];
   if (!w) throw 'No "WEEK n" found';
@@ -88,15 +88,18 @@ function parseDocx(doc) {
   // Rows that are blank or "XXXX" filler are skipped; any other row we can't read is reported, never dropped silently.
   const filler = (x) => !String(x ?? '').replace(/[\sX]/gi, '');
   const rows = (T[0] || []).slice(1).filter((c) => !(filler(c[0]) && filler(c[2])));
-  const games = rows.map((c) => ({ fav: team(c[0]), spr: parseFloat((c[1] || '').replace(/[^0-9.]/g, '')), dog: team(c[2]) }));
-  const unreadable = rows.filter((_, i) => !games[i].fav || !games[i].dog || !(games[i].spr >= 0)).map((c) => `"${nm(c[0])}" ${nm(c[1])} "${nm(c[2])}"`);
-  if (unreadable.length) throw `Couldn't read ${unreadable.length} game row(s): ${unreadable.join('; ')} — add the spelling to src/lib/teams.js`;
+  const games = rows.map((c) => ({ fav: teamLoose(c[0]), spr: parseFloat((c[1] || '').replace(/[^0-9.]/g, '')), dog: teamLoose(c[2]) }));
+  const badIdx = rows.map((_, i) => i).filter((i) => !games[i].fav || !games[i].dog || !(games[i].spr >= 0));
+  const unreadable = badIdx.map((i) => `"${nm(rows[i][0])}" ${nm(rows[i][1])} "${nm(rows[i][2])}"`);
+  // The command line stops here; the Upload page (lenient) keeps the row so it can be fixed on screen.
+  if (unreadable.length && !lenient) throw `Couldn't read ${unreadable.length} game row(s): ${unreadable.join('; ')} — add the spelling to src/lib/teams.js`;
+  const bad = badIdx.map((i) => ({ i, text: unreadable[badIdx.indexOf(i)] }));
   const st = {};
   for (const r of (T[1] || []).slice(1))
     for (let i = 0; i + 4 < r.length; i += 5)
       if (r[i + 1].trim()) st[nm(r[i + 1])] = r.slice(i + 2, i + 5).map((s) => parseInt(s.replace(/\D/g, ''), 10));
   const note = nm(paras.find((p) => /WINNER/i.test(p)) || '');
-  return { w, games: games.filter((g) => g.fav && g.dog), st, note };
+  return { w, games: lenient ? games : games.filter((g) => g.fav && g.dog), st, note, bad };
 }
 
 // Match a name from the doc to the spelling already used in the data (case/spacing differences).
@@ -114,22 +117,26 @@ const emptyWeek = () => ({ games: [], picks: {}, scores: {}, cover: null });
  * @param D        the data.json object
  * @param fileName used only for its extension (.xlsx or .docx)
  * @param buf      the file's bytes as an ArrayBuffer
+ * @param report   optional object filled with details for the Upload page, which also makes the
+ *                 standings doc lenient (unreadable game rows are kept with an empty team to fix on screen):
+ *                 { kind: 'picks'|'doc', week, slots:[{name,i,text}], bad:[{i,text}], kept:[{name,doc,kept}] }
  * @returns a one-line summary of what changed
  */
-export async function ingestFile(D, fileName, buf) {
+export async function ingestFile(D, fileName, buf, report) {
   const rd = await unzip(buf), ext = fileName.split('.').pop().toLowerCase();
   if (ext == 'xlsx') {
     // Only the picks are used. Spreads come from Tuesday's standings doc, and totals from
     // the doc as well, so the sheet's games list and totals column are deliberately ignored.
     const p = parsePicks(await readXlsx(rd)), W = (D.weeks[p.w] ??= emptyWeek());
     W.picks = p.picks;
+    if (report) Object.assign(report, { kind: 'picks', week: p.w, slots: p.slots });
     W.cover = inferCover(W);
     const warn = (W.games.length ? '' : ' — no spreads for this week yet (send the standings doc)') +
       (p.unknown.length ? ` — not a team, left empty: ${p.unknown.join('; ')}` : '');
     return `Picks sheet · Week ${p.w}: ${Object.keys(p.picks).length} players${warn}`;
   }
   if (ext == 'docx') {
-    const p = parseDocx(xml(await rd('word/document.xml'))), N = p.w, W = (D.weeks[N] ??= emptyWeek());
+    const p = parseDocx(xml(await rd('word/document.xml')), !!report), N = p.w, W = (D.weeks[N] ??= emptyWeek());
     if (p.games.length) W.games = p.games;
     const P = (D.weeks[N - 1] ??= emptyWeek()), t1 = {}, t2 = {}, sc = {};
     for (const n in p.st) {
@@ -141,7 +148,9 @@ export async function ingestFile(D, fileName, buf) {
     // Totals from earlier weeks that are already on file win over the doc's "total before" column
     // (a typo there once turned 794 into 79). Disagreements are reported.
     const known = D.totals[N - 2] || {}, fixes = [];
-    for (const c in t2) if (c in known && known[c] !== t2[c]) { fixes.push(`${c}: doc says ${t2[c]}, kept ${known[c]}`); t2[c] = known[c]; }
+    const kept = [];
+    for (const c in t2) if (c in known && known[c] !== t2[c]) { fixes.push(`${c}: doc says ${t2[c]}, kept ${known[c]}`); kept.push({ name: c, doc: t2[c], kept: known[c] }); t2[c] = known[c]; }
+    if (report) Object.assign(report, { kind: 'doc', week: N, bad: p.bad, kept });
     D.totals[N - 2] = { ...known, ...t2 };
     P.cover = inferCover(P);
     if (p.note) D.note = p.note;

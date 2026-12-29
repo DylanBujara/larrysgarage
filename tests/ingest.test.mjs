@@ -124,3 +124,51 @@ test('a typo in the doc\'s "total before" column does not overwrite the official
   assert.equal(D.totals['10'][name], real + 1);
   assert.match(msg, new RegExp(`didn't match our records: ${name.replace('.', '\\.')}: doc says ${real}, kept ${real + 1}`));
 });
+
+// ---------- Upload page publishing (src/lib/store.js) ----------
+import { liveData, publish, history, restore, checkPassword, shapeProblem } from '../src/lib/store.js';
+import { teamLoose } from '../src/lib/teams.js';
+
+const fakeKV = () => {
+  const m = new Map();
+  return {
+    get: async (k) => (m.has(k) ? m.get(k).v : null),
+    put: async (k, v, o = {}) => void m.set(k, { v, metadata: o.metadata }),
+    delete: async (k) => void m.delete(k),
+    list: async ({ prefix = '', limit = 1000 } = {}) => ({ keys: [...m.keys()].filter((k) => k.startsWith(prefix)).sort().slice(0, limit).map((name) => ({ name, metadata: m.get(name).metadata })) }),
+  };
+};
+
+test('publishing from the Upload page: newest copy wins, history keeps what was replaced, undo works', async () => {
+  const kv = fakeKV(), base = await baseline();
+  base.updatedAt = 1000;
+  assert.equal(await liveData(kv, base), base); // nothing published yet → built-in data
+  const edited = JSON.parse(JSON.stringify(base)); edited.note = 'Edited on the Upload page';
+  const r = await publish(kv, base, edited, 'Winner note');
+  assert.equal(r.ok, 1);
+  const live = await liveData(kv, base);
+  assert.equal(live.note, 'Edited on the Upload page');
+  assert.equal(live.updatedBy, 'upload');
+  // A later Claude commit (newer updatedAt in data.json) takes over again
+  assert.equal((await liveData(kv, { ...base, updatedAt: live.updatedAt + 1 })).note, base.note);
+  const h = await history(kv);
+  assert.equal(h.length, 1);
+  assert.match(h[0].summary, /Winner note/);
+  await new Promise((res) => setTimeout(res, 2)); // distinct history keys
+  assert.equal((await restore(kv, base, h[0].id)).ok, 1);
+  assert.equal((await liveData(kv, base)).note, base.note);
+  assert.equal((await history(kv)).length, 2);
+  assert.match(shapeProblem({ season: 2026 }), /missing/);
+  assert.equal((await publish(kv, base, { season: 2026 }, 'x')).ok, 0);
+});
+
+test('upload password is checked against the stored scramble only', async () => {
+  assert.equal(await checkPassword('definitely-not-it'), false);
+  assert.equal(await checkPassword(''), false);
+  assert.equal(await checkPassword('from-secret', 'from-secret'), true);
+});
+
+test('typo-tolerant team names for the standings doc', () => {
+  for (const [s, t] of [['IDIANAPOLIS', 'IND'], ['CINCINATTI', 'CIN'], ['Jacksonvile', 'JAX'], ['BBALTIMORE', 'BAL']]) assert.equal(teamLoose(s), t);
+  for (const s of ['UF', 'JX', 'ZZZZZZZ']) assert.equal(teamLoose(s), null);
+});

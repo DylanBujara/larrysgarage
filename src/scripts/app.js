@@ -1,6 +1,6 @@
 // The whole interactive site: tabs, leaderboard, scoreboard, Picks Lab, Side Quests, Upload and
 // the "My picks" dock. Everything is drawn by go(), which re-renders the current tab from:
-//   D  — pool data loaded from /data.json
+//   D  — pool data loaded from /api/data (the newer of data.json and what the Upload page published)
 //   ES — live scores loaded from /api/scores (refreshed every LIVE_REFRESH_MS)
 //   st — UI state (which tab, filters, open panels)
 //   B  — the visitor's pick builder (saved in their browser)
@@ -10,7 +10,7 @@
 
 import { TEAM_INFO as TI, logoUrl } from '../lib/teams.js';
 import { ranks, gameResult, pickState, weekScore, insights as poolInsights } from '../lib/pool.js';
-import { ingestFile } from '../lib/parse.js';
+import { makeUpload } from './upload.js';
 import { COMMISSIONER_EMAIL as EMAIL, PICKS_DUE_TEXT, LIVE_REFRESH_MS } from '../lib/config.js';
 
 const $ = (s) => document.querySelector(s);
@@ -20,7 +20,7 @@ const fmt = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 const ls = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const lw = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 
-let D, log = [];
+let D;
 const ES = {};
 const st = { tab: 'Standings', mode: null, wk: null, q: '', sw: null, pw: null, sheet: null, dockOpen: false, dtab: 'live', livePl: null, me: null }; // st.me = "This is me" player, saved on this device
 const B = { name: '', slots: [] };
@@ -283,24 +283,10 @@ function sideQuests() {
   return `<section class="hero"><div><p class="kick">Week ${l} · the extras</p><h1 class="title">Side Quests</h1></div></section><div class="tiles">${T('Largest leaderboard jump', up, '▲ ' + ((P[up] ?? R[up]) - R[up]) + ' spots')}${T('Largest fall', dn, '▼ ' + (R[dn] - (P[dn] ?? R[dn])) + ' spots')}${mc ? T('Most games correct', mc, ok(mc) + ' of ' + W.games.length) : ''}${T('Highest score', hi, s[hi] + ' pts')}${T('Lowest score', lo, s[lo] + ' pts')}</div>`;
 }
 
-// ---------- tab: Upload (preview only — publishing is done through Claude Code) ----------
-function upload() {
-  return `<section class="hero"><div><p class="kick">Commissioner</p><h1 class="title">Upload</h1></div></section><div class="card"><h2>Drop the weekly sheets</h2><div class="note">Drop the <b>picks sheet (.xlsx)</b> and the <b>spreads/standings doc (.docx)</b>, in any order or both at once. The site reads them in your browser and updates every tab right away.</div><label class="drop" id="dz">Drag files here or tap to choose<input type="file" id="f" multiple accept=".xlsx,.docx" hidden></label><div class="log">${log.map((x) => `<div>${x}</div>`).join('')}</div><div style="padding:12px 14px"><button class="btn" onclick="dl()">Download data.json</button></div><div class="note"><b>To make it live for everyone:</b> give the same files to Claude Code and ask it to publish this week's update. Until then, updates show only in this browser.</div></div>`;
-}
-function dl() {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(D, null, 1)], { type: 'application/json' }));
-  a.download = 'data.json';
-  a.click();
-}
-async function files(fl) {
-  for (const f of fl) {
-    try { log.push('✅ ' + esc(await ingestFile(D, f.name, await f.arrayBuffer()))); }
-    catch (e) { log.push('⚠️ ' + esc(f.name) + ': ' + esc(e.message || e)); }
-  }
-  loadSlots();
-  go();
-}
+// ---------- tab: Upload (commissioner: drop files, fix, publish) — see src/scripts/upload.js ----------
+const U = makeUpload({ getD: () => D, setD: (d) => { D = d; loadSlots(); }, go: () => go(), esc, badge, ls, lw });
+const upload = () => U.view();
+
 
 // ---------- "My picks" dock (Live / Build) ----------
 function dock() {
@@ -328,8 +314,12 @@ function dock() {
 
 // ---------- shell ----------
 const VIEWS = { Standings: standings, Scores: scores, Picks: picksLab, 'Side Quests': sideQuests, Upload: upload };
-function nav(t) { st.tab = t; go(); }
-function go(keepFocus) {
+function nav(t) {
+  st.tab = t;
+  if (t != 'Upload' && location.hash == '#upload') history.replaceState(null, '', location.pathname + location.search);
+  go();
+}
+function go(keepFocus, fromPoll) {
   const q = $('#q'), pos = q && q.selectionStart, sc = $('#dc')?.scrollTop;
   $('#top').innerHTML = TABS.map((k) => `<button class="${k == st.tab ? 'on' : ''}" onclick="nav('${k}')">${LABEL[k] || k}</button>`).join('');
   $('#bn').innerHTML = BAR_TABS.map((k) => `<button class="${k == st.tab ? 'on' : ''}" onclick="nav('${k}')">${svg(k)}<span>${BAR_LABEL[k] || k}</span></button>`).join('') +
@@ -337,28 +327,23 @@ function go(keepFocus) {
   const n = liveN();
   $('#lp').className = 'pillx ' + (n ? 'lv' : '');
   $('#lp').innerHTML = n ? `<span class="dot"></span> ${n} LIVE` : `NFL ${esc(D.season)}`;
-  $('#v').innerHTML = VIEWS[st.tab]();
+  // Background score refreshes leave the Upload page alone, so nothing being typed there is lost.
+  if (!(fromPoll && st.tab == 'Upload')) $('#v').innerHTML = VIEWS[st.tab]();
   $('#dk').innerHTML = dock();
   $('#ov').innerHTML = sheetHtml();
   if (sc && $('#dc')) $('#dc').scrollTop = sc;
-  if (st.tab == 'Upload') {
-    const dz = $('#dz'), f = $('#f');
-    f.onchange = () => files(f.files);
-    ['dragover', 'dragenter'].forEach((e) => dz.addEventListener(e, (x) => { x.preventDefault(); dz.classList.add('hv'); }));
-    ['dragleave', 'drop'].forEach((e) => dz.addEventListener(e, (x) => { x.preventDefault(); dz.classList.remove('hv'); }));
-    dz.addEventListener('drop', (x) => files(x.dataTransfer.files));
-  }
+  if (st.tab == 'Upload' && !fromPoll) U.bind();
   if (keepFocus && $('#q')) { $('#q').focus(); $('#q').setSelectionRange(pos, pos); }
 }
 async function poll() {
   await Promise.all([...new Set([CUR(), L()])].map(loadScores));
-  go();
+  go(false, true);
 }
 
 // ---------- pull down to refresh (phones) ----------
 // Drag down from the top of the page to reload the pool data (standings, picks) and the live scores.
 async function refreshAll() {
-  try { D = await (await fetch('/data.json?' + Date.now())).json(); } catch (e) { /* keep what we have */ }
+  try { D = await loadData(); } catch (e) { /* keep what we have */ }
   await poll();
 }
 (() => {
@@ -404,16 +389,25 @@ async function installApp() {
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
 // Functions called from inline onclick="..." handlers
-Object.assign(window, { st, setMe, toggleDock, installApp, nav, go, loadScores, toggle, mv, rm, clr, fromLean, submit, copyP, setName, drop, dl, lw });
+Object.assign(window, { U, st, setMe, toggleDock, installApp, nav, go, loadScores, toggle, mv, rm, clr, fromLean, submit, copyP, setName, drop, lw });
 
-fetch('/data.json?' + Date.now())
-  .then((r) => r.json())
+// Live data comes from /api/data; the built-in /data.json is the fallback (e.g. when testing locally).
+function loadData() {
+  const get = (u) => fetch(u + '?' + Date.now()).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
+  return get('/api/data').catch(() => get('/data.json'));
+}
+// larrysgarage…/#upload opens the Upload page directly (handy on phones, where it isn't in the bottom bar).
+const fromHash = () => { if (location.hash == '#upload' && D) nav('Upload'); };
+addEventListener('hashchange', fromHash);
+
+loadData()
   .then((d) => {
     D = d;
     B.name = ls('lg-name') || '';
     st.me = ls('lg-me') || null;
     st.dockOpen = ls('lg-dock') == '1' || innerWidth >= 720;
     loadSlots();
+    if (location.hash == '#upload') st.tab = 'Upload';
     go();
     poll();
     setInterval(() => { if (!document.hidden) poll(); }, LIVE_REFRESH_MS);

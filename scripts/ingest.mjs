@@ -4,6 +4,8 @@
 //   npm run ingest -- "path/to/Week 13 picks.xlsx" "path/to/Week 13 spreads.docx"
 //   npm run ingest -- --dry-run file.xlsx      (show what would change, don't save)
 //
+// Run `npm run pull` first: the commissioner may have published changes from the Upload page.
+//
 // Same parsing code as the website's Upload tab (src/lib/parse.js).
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -50,6 +52,8 @@ if (D.note) console.log(`  Note: ${D.note}`);
 if (failed) process.exit(1);
 if (dry) console.log('Dry run — data.json not changed.');
 else {
+  // Newer than anything published from the Upload page, so this becomes the live copy (src/lib/store.js).
+  Object.assign(D, { updatedAt: Date.now(), updatedBy: 'claude' });
   await writeFile(DATA, JSON.stringify(D, null, 1) + '\n');
   console.log('Saved public/data.json');
 }
