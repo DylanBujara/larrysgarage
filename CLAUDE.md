@@ -73,7 +73,7 @@ The site is an installable web app: `public/manifest.webmanifest`, icons in `pub
 network-first service worker `public/sw.js` (offline fallback only; never caches `/api/`). Chrome on
 Android shows an "Install" option; the header's **Install** button (`#inst`, `installApp()` in `app.js`)
 appears when Chrome allows it. The installed app always loads the live site, so publishing to `main`
-updates the app too — nothing extra to do. If `sw.js` caching logic ever changes, bump `CACHE` in it.
+updates the app too — nothing extra to do. If `sw.js` caching logic ever changes, bump `CACHE` in it. The page code is built for Safari 13+ (plugin in `astro.config.mjs`) so older iPhones work; an inline script in `index.astro` shows an error message instead of a blank screen.
 A Play Store version would need a $25 Google developer account and a Trusted Web Activity wrapper.
 
 ## New season

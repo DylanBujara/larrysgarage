@@ -24,6 +24,13 @@ import '../styles/global.css';
       </div>
     </header>
     <main id="v">Loading…</main>
+    <script is:inline>
+      // If the page's code fails to start on some phone, say so instead of leaving a blank screen.
+      window.addEventListener('error', function (e) {
+        var v = document.getElementById('v');
+        if (v && /Loading/.test(v.textContent)) v.innerHTML = '<p style="padding:24px">Sorry — the site couldn\u2019t start on this device. Try updating your phone\u2019s software, or open it in a different browser.<br><small style="color:#8a95aa">' + String(e.message || '').replace(/[<>&]/g, '') + '</small></p>';
+      });
+    </script>
     <div id="dk"></div>
     <nav class="bn" id="bn"></nav>
     <div id="ov"></div>

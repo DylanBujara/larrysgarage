@@ -7,4 +7,9 @@ export default defineConfig({
   output: 'static',
   session: false, // no logins, so no session storage needed
   adapter: cloudflare({ imageService: 'passthrough' }),
+  // Build the page's code so older iPhones (Safari 13+) can run it too.
+  // (Astro hard-codes the newest JavaScript for page code; this small plugin overrides that.)
+  vite: {
+    plugins: [{ name: 'older-iphones', configEnvironment: (name) => (name == 'client' ? { build: { target: 'safari13' } } : undefined) }],
+  },
 });
