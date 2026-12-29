@@ -6981,6 +6981,171 @@
      "TEN"
     ]
    },
+   "scores": {
+    "Denzel": 77,
+    "Donna": 66,
+    "Michael": 81,
+    "Akeem": 65,
+    "John H.": 53,
+    "Mellon": 67,
+    "Blair": 66,
+    "Kevin": 83,
+    "Kphair": 48,
+    "Ryan F.": 77,
+    "Denielle": 82,
+    "Mike F.": 55,
+    "Jay": 95,
+    "Zach": 72,
+    "Antz": 82,
+    "Erik": 66,
+    "Rob": 59,
+    "Gil": 82,
+    "Joyce": 72,
+    "Mrsrodgers": 75,
+    "Cordeiro": 55,
+    "Richard": 83,
+    "Neil": 56,
+    "Darryl": 36,
+    "Ryan E.": 85,
+    "Jeff": 76,
+    "Wayne": 63,
+    "Claude": 62,
+    "Tom": 76,
+    "Dylan": 51,
+    "Andy": 68,
+    "Michelle": 73,
+    "Bill": 66,
+    "Rick": 108,
+    "Steve H.": 66,
+    "Steve D.": 50,
+    "Dominoes": 103,
+    "Larry": 70,
+    "Cam": 77,
+    "Sam": 56,
+    "Brian": 70,
+    "Glenn": 69,
+    "Mike D.": 78,
+    "Marc": 76,
+    "Ron": 58,
+    "Janine": 102,
+    "JPFootball": 72,
+    "Josh": 51,
+    "Gloria": 74,
+    "Workman": 79,
+    "Drakes": 70,
+    "Frank": 43,
+    "J. D.": 64,
+    "John J.": 70,
+    "Tanner": 77,
+    "Ian": 73,
+    "Emilio": 0,
+    "Steve S.": 79,
+    "Jordan": 82,
+    "Chris": 67
+   },
+   "cover": [
+    0,
+    0,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    0,
+    1,
+    1
+   ]
+  },
+  "17": {
+   "games": [
+    {
+     "fav": "CIN",
+     "spr": 8.5,
+     "dog": "BAL"
+    },
+    {
+     "fav": "JAX",
+     "spr": 6.5,
+     "dog": "WAS"
+    },
+    {
+     "fav": "KC",
+     "spr": 7.5,
+     "dog": "LAC"
+    },
+    {
+     "fav": "NO",
+     "spr": 3,
+     "dog": "ATL"
+    },
+    {
+     "fav": "CLE",
+     "spr": 4.5,
+     "dog": "IND"
+    },
+    {
+     "fav": "DAL",
+     "spr": 3.5,
+     "dog": "NYG"
+    },
+    {
+     "fav": "PIT",
+     "spr": 1.5,
+     "dog": "TEN"
+    },
+    {
+     "fav": "BUF",
+     "spr": 17,
+     "dog": "MIA"
+    },
+    {
+     "fav": "MIN",
+     "spr": 4.5,
+     "dog": "NYJ"
+    },
+    {
+     "fav": "LAR",
+     "spr": 3.5,
+     "dog": "TB"
+    },
+    {
+     "fav": "SEA",
+     "spr": 3.5,
+     "dog": "CAR"
+    },
+    {
+     "fav": "LV",
+     "spr": 5.5,
+     "dog": "ARI"
+    },
+    {
+     "fav": "CHI",
+     "spr": 4.5,
+     "dog": "DET"
+    },
+    {
+     "fav": "SF",
+     "spr": 17.5,
+     "dog": "PHI"
+    },
+    {
+     "fav": "DEN",
+     "spr": 3.5,
+     "dog": "NE"
+    },
+    {
+     "fav": "GB",
+     "spr": 3.5,
+     "dog": "HOU"
+    }
+   ],
+   "picks": {},
    "scores": {},
    "cover": null
   }
@@ -7357,7 +7522,69 @@
    "Rob": 1010,
    "Mike F.": 949,
    "Chris": 827
+  },
+  "16": {
+   "Denzel": 1174,
+   "Donna": 1082,
+   "Michael": 1018,
+   "Akeem": 1173,
+   "John H.": 1078,
+   "Mellon": 1015,
+   "Blair": 1170,
+   "Kevin": 1076,
+   "Kphair": 1008,
+   "Ryan F.": 1164,
+   "Denielle": 1075,
+   "Mike F.": 1004,
+   "Jay": 1163,
+   "Zach": 1071,
+   "Antz": 999,
+   "Erik": 1159,
+   "Rob": 1069,
+   "Gil": 997,
+   "Joyce": 1147,
+   "Mrsrodgers": 1060,
+   "Cordeiro": 993,
+   "Richard": 1144,
+   "Neil": 1057,
+   "Darryl": 992,
+   "Ryan E.": 1139,
+   "Jeff": 1052,
+   "Wayne": 991,
+   "Claude": 1136,
+   "Tom": 1052,
+   "Dylan": 980,
+   "Andy": 1130,
+   "Michelle": 1049,
+   "Bill": 979,
+   "Rick": 1126,
+   "Steve H.": 1047,
+   "Steve D.": 977,
+   "Dominoes": 1110,
+   "Larry": 1043,
+   "Cam": 975,
+   "Sam": 1110,
+   "Brian": 1041,
+   "Glenn": 974,
+   "Mike D.": 1103,
+   "Marc": 1032,
+   "Ron": 964,
+   "Janine": 1099,
+   "JPFootball": 1025,
+   "Josh": 959,
+   "Gloria": 1098,
+   "Workman": 1023,
+   "Drakes": 949,
+   "Frank": 1097,
+   "J. D.": 1022,
+   "John J.": 927,
+   "Tanner": 1094,
+   "Ian": 1021,
+   "Emilio": 911,
+   "Steve S.": 1083,
+   "Jordan": 1020,
+   "Chris": 894
   }
  },
- "note": "FIFTHTEENTH WEEKS WINNER: NEIL with a fine total of 105 pts. Well done sir! A close 2nd was Brian(96) & 3rd was Ron(85). GOOD LUCK!"
+ "note": "SIXTENNTH WEEKS WINNER: RICK with a fine total of 108 pts. Well done sir! A very, very close 2nd was Dominoes(103) & 3rd was Janine(102). GOOD LUCK this week!"
 }
